@@ -1,0 +1,31 @@
+name: Base de mercado (Open Food Facts)
+# Toda noite (3h de Brasília) baixa os produtos do Brasil com tabela nutricional e publica mercado.json no site.
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  push:
+    paths: ['ferramentas/baixar-mercado.js', '.github/workflows/mercado.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: mercado, cancel-in-progress: false }
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node ferramentas/baixar-mercado.js
+      - name: Publicar mercado.json se mudou e tiver produtos suficientes
+        run: |
+          n=$(node -e "console.log(require('./out/mercado.json').a.length)")
+          echo "produtos: $n"
+          if [ "$n" -lt 2000 ]; then echo "poucos produtos, mantendo a base anterior"; exit 0; fi
+          cp out/mercado.json mercado.json
+          git config user.name "base-mercado"; git config user.email "base-mercado@users.noreply.github.com"
+          git add mercado.json
+          git diff --cached --quiet && echo "sem mudanças" && exit 0
+          git commit -qm "Base de mercado $(date -u +%F)"
+          git pull -q --rebase && git push -q
