@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612071346"></script><script>
+<script src="ponte.js?v=1.1.1-202612071416"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -2041,6 +2041,7 @@ function cvVocab() {
   if (CV_VOC) return CV_VOC; const cont = new Map();
   const extra = Object.keys(CV_APELIDO).join(' ') + ' agua cafe almoco jantar lanche ceia manha tarde noite ovo ovos pao paes iogurte proteico whey frango arroz feijao';
   [...S.custom, ...FOODS, ...TACO].forEach(f => norm(f.n).split(/[^a-z0-9]+/).forEach(w => { if (w.length >= 3) cont.set(w, (cont.get(w) || 0) + 1); }));
+  CV_MK.marcas.forEach(w => cont.set(w, (cont.get(w) || 0) + 1));
   extra.split(/\s+/).forEach(w => cont.set(w, (cont.get(w) || 0) + 50));
   CV_VOC = cont; return cont;
 }
@@ -2054,9 +2055,54 @@ function cvCorrige(texto) {
     return md <= lim ? melhor : w;
   }).join(' ');
 }
+// ---------- base de mercado (produtos com marca, rótulo do Open Food Facts; atualizada toda noite e guardada no aparelho) ----------
+const CV_MK = { lista: [], id: new Map(), marcas: new Set(), txt: [], gerado: null, carregando: null };
+function cvMercadoURL() { return window.__pwa ? new URL('mercado.json', location.href).href : 'https://jvpancieri-beep.github.io/diario-da-dieta-app/mercado.json'; }
+function cvCarregaMercado() {
+  if (CV_MK.lista.length || CV_MK.carregando) return CV_MK.carregando;
+  CV_MK.carregando = fetch(cvMercadoURL()).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || !Array.isArray(j.a)) return;
+    CV_MK.gerado = j.gerado;
+    j.a.forEach(([cod, nome, marca, k, p, c, g, f, porc], i) => {
+      const id = 'off' + (cod || 'x' + i); if (CV_MK.id.has(id)) return;
+      porc = porc > 0 && porc <= 400 ? porc : 0; { const vis = new Set(); nome = String(nome).split(/\s+-\s+/).filter(x => { const k = norm(x).trim(); if (!k || vis.has(k) || (marca && k === norm(marca))) return false; vis.add(k); return true; }).join(' - ') || nome; } const o = { id, n: (nome + (marca && !norm(nome).includes(norm(marca)) ? ' – ' + marca : '')).slice(0, 90), u: 'g', b: 100, d: porc || 100, k, p, c, g, f, fonte: 'rótulo (Open Food Facts)', mk: true, ord: i };
+      CV_MK.lista.push(o); CV_MK.id.set(id, o); CV_MK.txt.push(norm(nome + ' ' + marca));
+      norm(marca).split(/[^a-z0-9]+/).forEach(w => { if (w.length >= 3) CV_MK.marcas.add(w); });
+    });
+    CV_VOC = null; // refaz o vocabulário da correção com as palavras novas
+  }).catch(() => {}).finally(() => { CV_MK.carregando = null; });
+  return CV_MK.carregando;
+}
+const CV_MARCA_RE = () => new RegExp('^(?:' + CV_MARCAS + ')$');
+let CV_GEN = null; // palavras dos alimentos genéricos (TACO, IBGE, app): não contam como marca
+function cvEhMarca(w) {
+  if (CV_MARCA_RE().test(w)) return true;
+  if (!CV_MK.marcas.has(w)) return false;
+  if (!CV_GEN) { CV_GEN = new Set(); [...FOODS, ...TACO].forEach(f => norm(f.n).split(/[^a-z0-9]+/).forEach(x => CV_GEN.add(x))); 'leite cafe pao ovo ovos queijo frango carne arroz feijao suco agua bolo doce biscoito barra cereal integral natural light zero diet tradicional original chocolate morango baunilha protein proteina whey iogurte grego sabor fit mais vida bem boa bom casa nossa super premium'.split(' ').forEach(x => CV_GEN.add(x)); }
+  return !CV_GEN.has(w) && !CV_GEN.has(w.replace(/s$/, ''));
+}
+function cvStem(w) { return w.length > 4 ? w.slice(0, -1) : w.replace(/s$/, ''); }
+function cvBuscaMercado(n) {
+  if (!CV_MK.lista.length) return [];
+  const ws = n.split(' ').filter(w => w.length > 1 && !STOP.has(w) && w !== 'marca');
+  const prot = ws.includes('proteico'); const base = ws.filter(w => w !== 'proteico').map(cvStem);
+  if (!base.length) return [];
+  const marcas = base.filter(w => cvEhMarca(w));
+  const out = [];
+  for (let i = 0; i < CV_MK.lista.length && out.length < 400; i++) {
+    const t = CV_MK.txt[i]; let hit = 0; for (const w of base) if (t.includes(w)) hit++;
+    if (hit === base.length || (marcas.length && marcas.every(m => t.includes(m)) && hit >= Math.max(2, base.length - 1))) out.push([CV_MK.lista[i], hit, t]);
+  }
+  const semZero = !/\b(zero|diet|light)\b/.test(n); const pen = (t) => semZero && /\b(zero|diet|light)\b/.test(t) ? 1 : 0;
+  out.sort((a, b) => (b[1] - a[1]) || (pen(a[2]) - pen(b[2])) || ((prot && /prote|\bpro\b|whey/.test(b[2]) ? 1 : 0) - (prot && /prote|\bpro\b|whey/.test(a[2]) ? 1 : 0)) || (a[0].ord - b[0].ord));
+  return out.slice(0, 8).map(x => x[0]);
+}
 function cvBusca(nome) {
   nome = cvCorrige(cvNorm(nome));
-  const n = cvNorm(nome).replace(/^(o|a|os|as|um|uma|uns|umas|de|do|da)\s+/, '').trim(); if (!n) return [];
+  const n0 = cvNorm(nome).replace(/^(o|a|os|as|um|uma|uns|umas|de|do|da)\s+/, '').trim(); if (!n0) return [];
+  const temMarca = n0.split(' ').some(w => w.length >= 3 && cvEhMarca(w));
+  const mk = cvBuscaMercado(n0);
+  const n = n0.split(' ').filter(w => !(w.length >= 3 && cvEhMarca(w)) && w !== 'marca').join(' ').trim() || n0;
   const todos = () => [...S.custom, ...FOODS, ...TACO];
   const ap = CV_APELIDO[n] || CV_APELIDO[n.replace(/s$/, '')];
   let r = [];
@@ -2068,7 +2114,8 @@ function cvBusca(nome) {
   const ruim = (f) => (/\b(po|cru|crua|desidratad)/.test(norm(f.n)) && !/\b(po|cru|crua)\b/.test(n) ? 2 : 0) + (f.taco ? 1 : 0);
   const ap0 = ap ? r[0] : null;
   r = r.map((f, i) => [f, i]).sort((a, b) => (a[0] === ap0 ? -1 : b[0] === ap0 ? 1 : 0) || (ruim(a[0]) - ruim(b[0])) || (a[1] - b[1])).map(x => x[0]);
-  r = r.slice(0, 8); r.ap = viaAp; return r;
+  if (mk.length && (temMarca || !r.length)) { const o = [...mk.slice(0, 6), ...r.slice(0, 4)]; o.mk = true; return o; }
+  r = [...r.slice(0, 6), ...mk.slice(0, 3)]; r.ap = viaAp; return r;
 }
 function cvGramasDaUnidade(f) { const m = /(\d+(?:[.,]\d+)?)\s*g\b/.exec(f.n); return m ? parseFloat(m[1].replace(',', '.')) : null; }
 // quantidade no jeito do app: un = número de unidades; g = gramas
@@ -2105,8 +2152,8 @@ const CV_MARCAS = 'danone|nestle|vigor|itambe|piracanjuba|batavo|yopro|ypro|ital
 function cvDetalhes(t) {
   return t.replace(/\s+com\s+(\d+(?:[.,]\d+)?)\s*(?:g|gr|gramas?)\s+de\s+proteinas?/g, ' proteico')
     .replace(/\s+(?:com\s+)?(?:alto teor de|rico em|cheio de)\s+proteinas?/g, ' proteico')
-    .replace(new RegExp('\\s+(?:da|do|de|marca)\\s+(?:' + CV_MARCAS + ')\\b', 'g'), '')
-    .replace(new RegExp('\\b(?:' + CV_MARCAS + ')\\b', 'g'), '')
+    .replace(/\b(?:da|do|de)\s+marca\s+/g, ' ').replace(/\bmarca\s+/g, ' ')
+    .replace(/\b(?:da|do|de)\s+(\S+)/g, (m, w) => cvEhMarca(w) ? ' ' + w : m)
     .replace(/\b(apenas|somente|so|tipo|tipo assim|uns|umas|mais ou menos|aproximadamente|uns|cerca de)\b/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function cvSepara(t) { t = cvDetalhes(t); const J = ['cafe com leite']; J.forEach(j => { t = t.split(j).join(j.replace(/ /g, 'zqz')); }); return t.split(/\s*(?:,|\+|\be\b|\bmais\b|\bcom\b|\bjunto com\b)\s*/).map(s => s.replace(/zqz/g, ' ').trim()).filter(Boolean); }
@@ -2124,10 +2171,10 @@ function cvQuebra(it) {
 function cvMontaItem(it) {
   const alts = cvBusca(it.nome); if (!alts.length) return { texto: it.texto, nome: it.nome, achou: false };
   const f = alts[0]; const ws = cvCorrige(cvNorm(it.nome)).split(' ').filter(w => w.length > 2 && !STOP.has(w)).map(w => w.length > 4 ? w.slice(0, -1) : w.replace(/s$/, ''));
-  const forte = !!alts.ap || (ws.length > 0 && ws.every(w => norm(f.n).includes(w)));
+  const forte = !!alts.ap || !!alts.mk || (ws.length > 0 && ws.every(w => norm(f.n).includes(w)));
   return { texto: it.texto, nome: it.nome, achou: true, forte, it, id: f.id, q: cvQtd(f, it), alts: alts.map(a => a.id) };
 }
-function cvFood(id) { return FOOD[id] || S.custom.find(x => x.id === id) || TACO.find(x => x.id === id); }
+function cvFood(id) { return FOOD[id] || CV_MK.id.get(id) || S.custom.find(x => x.id === id) || TACO.find(x => x.id === id); }
 function cvEntry(id, q) { const f = cvFood(id); const r = q / f.b; return { id, n: f.n, q, u: f.u, k: Math.round(f.k * r), p: +(f.p * r).toFixed(1), c: +(f.c * r).toFixed(1), g: +(f.g * r).toFixed(1), f: +((f.f || 0) * r).toFixed(1) }; }
 function cvAchaNoDia(d, nome, slot) {
   const q = cvNorm(nome).replace(/^(o|a|os|as)\s+/, ''); const ws = q.split(' ').filter(w => w.length > 2 && !STOP.has(w)).map(w => w.length > 4 ? w.slice(0, -1) : w.replace(/s$/, ''));
@@ -2248,23 +2295,29 @@ function cvAplica(a) {
   if (a.remover) a.remover.forEach(r => { const l = d.ref[r.slot]; const i = l.findIndex(e => e.n === r.n && e.q === r.q); if (i >= 0) { l.splice(i, 1); feito.push('tirei ' + r.n.replace(/\s*\(.*\)$/, '') + ' do ' + cvSlotNome(r.slot)); } });
   if (a.trocar) {
     const l = d.ref[a.slot]; if (a.trocar.doPlano && !l.length) PLANO[a.slot].forEach(([id, q]) => l.push(entry(id, q)));
-    const i = l.findIndex(e => e.n === a.trocar.de.n); const it = a.itens[0]; const nv = cvEntry(it.id, it.q);
+    const i = l.findIndex(e => e.n === a.trocar.de.n); const it = a.itens[0]; cvGuardaProduto(it.id); const nv = cvEntry(it.id, it.q);
     if (i >= 0) l.splice(i, 1, nv); else l.push(nv);
     feito.push('troquei ' + a.trocar.de.n.replace(/\s*\(.*\)$/, '') + ' por ' + nv.n.replace(/\s*\(.*\)$/, '') + ' no ' + cvSlotNome(a.slot));
   } else if (a.itens && a.itens.length) {
     const ok = a.itens.filter(x => x.achou && x.q > 0);
-    ok.forEach(x => d.ref[a.slot].push(cvEntry(x.id, x.q)));
+    ok.forEach(x => { cvGuardaProduto(x.id); d.ref[a.slot].push(cvEntry(x.id, x.q)); });
     if (ok.length) feito.push('registrei no ' + cvSlotNome(a.slot) + ': ' + ok.map(x => { const e = cvEntry(x.id, x.q); return e.n.replace(/\s*\(.*\)$/, '') + ' (' + nf(e.q) + (e.u === 'g' ? ' g' : ' un') + ')'; }).join(', '));
   }
   save(a.dia); try { render(); } catch (e) {}
   return feito;
+}
+function cvGuardaProduto(id) {
+  const f = CV_MK.id.get(id); if (!f || S.custom.some(x => x.id === id)) return;
+  S.custom.push({ id: f.id, n: f.n, u: 'g', b: 100, d: f.d, k: f.k, p: f.p, c: f.c, g: f.g, f: f.f, fonte: f.fonte }); save();
 }
 function cvDesfaz() {
   const u = CV_DESFAZ.pop(); if (!u) return 'Não tenho nada para desfazer agora.';
   S.dias[u.dia] = u.antes; save(u.dia); try { render(); } catch (e) {}
   return 'Pronto, desfiz a última mudança. ' + cvResumoDia(u.dia);
 }
-window.__cv = { cvAjuste, cvCorrige, cvInterpreta, cvPergunta, cvFood, cvAplica, cvDesfaz };
+window.__cv = { CV_MK, cvCarregaMercado, cvBusca, cvAjuste, cvCorrige, cvInterpreta, cvPergunta, cvFood, cvAplica, cvDesfaz };
+
+try { setTimeout(cvCarregaMercado, 4000); } catch (e) {}
 
 /* ---------- Assistente offline (IA no próprio celular, só no app nativo) ---------- */
 /* Inserido por scripts/build_html.py dentro do script principal: usa S, prof, metasDia, dayTot, searchFoods etc. */
@@ -2306,7 +2359,7 @@ window.__ia = function (ev) {
   chatRender();
 };
 function chatRolar() { const l = document.getElementById('chLista'); if (l) l.scrollTop = l.scrollHeight; }
-function chatAbrir() { CHAT.aberto = true; chatLe(); CHAT.msgs.forEach(m => { if (m.role === 'acao' && m.acao.estado === 'pendente') m.acao.estado = 'cancelado'; }); CHAT.msgs = CHAT.msgs.filter(m => !m.id); document.getElementById('chat').hidden = false; window.nativo({ t: 'ia_estado' }); chatRender(); }
+function chatAbrir() { CHAT.aberto = true; chatLe(); try { const pr = cvCarregaMercado(); if (pr) pr.then(() => chatRender()); } catch (e) {} CHAT.msgs.forEach(m => { if (m.role === 'acao' && m.acao.estado === 'pendente') m.acao.estado = 'cancelado'; }); CHAT.msgs = CHAT.msgs.filter(m => !m.id); document.getElementById('chat').hidden = false; window.nativo({ t: 'ia_estado' }); chatRender(); }
 function chatFechar() { CHAT.aberto = false; document.getElementById('chat').hidden = true; }
 function chatHora(t) { const d = new Date(t || Date.now()); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function chatBaixarHTML(E) {
@@ -2343,7 +2396,7 @@ function chatRender() {
   const box = document.getElementById('chCorpo'); if (!box || !CHAT.aberto) return; const E = CHAT.estado || { baixado: false, modelos: null };
   const sug = ['Comi 2 ovos e 1 pão no café', 'Bebi 500 ml de água', 'Quanto falta hoje?', 'Troca o arroz do almoço por batata', 'O que eu comi hoje?'];
   const txtAntigo = (document.getElementById('chTxt') || {}).value || '';
-  box.innerHTML = `${chatBaixarHTML(E)}<div id="chLista" class="ch-lista">${CHAT.msgs.length ? '' : `<div class="ch-msg ia">Oi! Me conta o que você comeu, bebeu ou pesou, que eu registro. Também troco e tiro alimentos e respondo quanto falta. Pode usar o microfone do teclado.<span class="ch-h">${chatHora()}</span></div><div class="ch-sug">${sug.map(s => `<button class="btn ghost sm" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
+  box.innerHTML = `${chatBaixarHTML(E)}<div id="chLista" class="ch-lista">${CHAT.msgs.length ? '' : `<div class="ch-msg ia">Oi! Me conta o que você comeu, bebeu ou pesou, que eu registro. Também troco e tiro alimentos e respondo quanto falta. Pode usar o microfone do teclado.${CV_MK.lista.length ? '\n\nConheço ' + nf(CV_MK.lista.length) + ' produtos de mercado com marca (ex.: "comi um iogurte Danone").' : ''}<span class="ch-h">${chatHora()}</span></div><div class="ch-sug">${sug.map(s => `<button class="btn ghost sm" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
       ${CHAT.msgs.map((m, i) => m.role === 'acao' ? chatAcaoHTML(m, i) : `<div class="ch-msg ${m.role === 'user' ? 'eu' : 'ia'}" ${i === CHAT.msgs.length - 1 && m.id ? 'id="chUlt"' : ''}>${esc(m.content || '')}${m.id && !m.content ? '<span class="ch-dig">digitando…</span>' : ''}<span class="ch-h">${chatHora(m.t)}</span></div>`).join('')}</div>
     <div class="ch-barra"><textarea id="chTxt" rows="1" placeholder="Mensagem" ${CHAT.gerando ? 'disabled' : ''}></textarea>
       ${CHAT.gerando ? '<button class="ch-env" id="chParar" aria-label="Parar">■</button>' : '<button class="ch-env" id="chEnviar" aria-label="Enviar"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button>'}</div>`;
