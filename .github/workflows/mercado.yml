@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir -p out
           curl -sSL --retry 3 -A "DiarioDaDieta/1.0 (app pessoal)" https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz \
-            | gunzip | (head -1; grep -F 'en:brazil') | python3 ferramentas/baixar-mercado.py > out/mercado.json
+            | gunzip | (head -1; grep -aF 'en:brazil') | python3 ferramentas/baixar-mercado.py > out/mercado.json
           ls -la out
       - name: Publicar mercado.json se mudou e tiver produtos suficientes
         run: |

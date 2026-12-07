@@ -3,6 +3,7 @@
 # Uso: curl -sL <csv.gz> | gunzip | (head -1; grep -F 'en:brazil') | python3 baixar-mercado.py > ...
 import csv, sys, json, datetime
 csv.field_size_limit(10**9)
+sys.stdin.reconfigure(errors='replace')
 r = csv.reader(sys.stdin, delimiter='\t', quoting=csv.QUOTE_NONE)
 cab = next(r); ix = {c: i for i, c in enumerate(cab)}
 def v(l, c):
