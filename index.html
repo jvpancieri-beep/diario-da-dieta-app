@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612071841"></script><script>
+<script src="ponte.js?v=1.1.1-202612071857"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -356,6 +356,7 @@ body #chBtn{width:36px;height:36px;border-radius:18px}
 .ch-atal::-webkit-scrollbar{display:none}
 .ch-atal span{font-size:.75rem;color:var(--ch-sub,#667781);white-space:nowrap}
 .ch-atal button{border:0;border-radius:999px;padding:7px 12px;background:var(--ch-ia,#fff);color:var(--ch-tx,#111);font-size:.8rem;font-weight:600;white-space:nowrap;box-shadow:0 1px .5px rgba(0,0,0,.13)}
+.ch-chave{display:flex;flex-direction:column;gap:6px}.ch-chave input{padding:8px 10px;border-radius:10px;border:1px solid var(--line,#ddd);font:inherit}
 
 /* ===== Visual 2 (dez/2026): mais limpo. Entra por último e só muda aparência. =====
    Ideia: fundo neutro, cartões brancos sem borda com sombra leve, um botão forte por área,
@@ -2666,7 +2667,7 @@ window.__cv.cvCheckin = cvCheckin;
 
 /* ---------- Assistente offline (IA no próprio celular, só no app nativo) ---------- */
 /* Inserido por scripts/build_html.py dentro do script principal: usa S, prof, metasDia, dayTot, searchFoods etc. */
-const CHAT = { estado: null, prog: 0, msgs: [], gerando: null, aberto: false };
+const CHAT = { estado: null, prog: 0, msgs: [], gerando: null, aberto: false, nuvem: null };
 const chatK = () => 'diario-dieta-chat-' + (prof && prof.id || 'x');
 function chatLe() { try { CHAT.msgs = JSON.parse(localStorage.getItem(chatK())) || []; } catch (e) { CHAT.msgs = []; } }
 function chatGrava() { try { localStorage.setItem(chatK(), JSON.stringify(CHAT.msgs.slice(-40))); } catch (e) {} }
@@ -2704,10 +2705,19 @@ window.__ia = function (ev) {
   chatRender();
 };
 function chatRolar() { const l = document.getElementById('chLista'); if (l) l.scrollTop = l.scrollHeight; }
-function chatAbrir() { CHAT.aberto = true; chatLe(); try { const pr = cvCarregaMercado(); if (pr) pr.then(() => chatRender()); } catch (e) {} CHAT.msgs.forEach(m => { if (m.role === 'acao' && m.acao.estado === 'pendente') m.acao.estado = 'cancelado'; }); CHAT.msgs = CHAT.msgs.filter(m => !m.id); document.getElementById('chat').hidden = false; window.nativo({ t: 'ia_estado' }); chatRender(); }
+function chatAbrir() { CHAT.aberto = true; chatLe(); try { const pr = cvCarregaMercado(); if (pr) pr.then(() => chatRender()); } catch (e) {} CHAT.msgs.forEach(m => { if (m.role === 'acao' && m.acao.estado === 'pendente') m.acao.estado = 'cancelado'; }); CHAT.msgs = CHAT.msgs.filter(m => !m.id); document.getElementById('chat').hidden = false; window.nativo({ t: 'ia_estado' }); chatNuvemEstado(); chatRender(); }
 function chatFechar() { CHAT.aberto = false; document.getElementById('chat').hidden = true; }
 function chatHora(t) { const d = new Date(t || Date.now()); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function chatNuvemEstado() {
+  try { if (typeof GAS === 'undefined' || !GAS || !TOKEN) return; gas('iaEstado', TOKEN).then(r => { CHAT.nuvem = r; chatRender(); }).catch(() => {}); } catch (e) {}
+}
+function chatChaveHTML() {
+  const N = CHAT.nuvem; if (!N || N.ligada || !N.dono) return '';
+  return `<div class="ch-aviso ch-chave"><b>Ligar a IA de conversa</b><span class="small">Crie uma chave grátis em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (botão "Create API key") e cole aqui. Ela fica guardada só no seu servidor e vale para todo mundo que usa o app.</span><div class="row" style="gap:6px"><input id="chChave" type="password" autocomplete="off" placeholder="Cole a chave aqui" style="flex:1;min-width:0"><button class="btn sm" id="chChaveOk">Ligar</button></div></div>`;
+}
 function chatBaixarHTML(E) {
+  if (CHAT.nuvem && CHAT.nuvem.ligada) return '';
+  const ch = chatChaveHTML(); if (ch) return ch;
   if (E.baixado) return '';
   return `<div class="ch-aviso">${E.baixando ? `<b>Baixando a IA…</b><div class="ch-prog"><div id="chProg" style="width:${Math.round(CHAT.prog * 100)}%"></div></div><span class="small muted" id="chProgT">${Math.round(CHAT.prog * 100)}%</span><button class="btn ghost sm" id="chCancel">Cancelar</button>`
     : CHAT.msgs.length ? `<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="small muted">Para conversar livre, baixe a IA:</span>${E.modelos && E.modelos.length ? E.modelos.map(m => `<button class="btn ghost sm" data-modelo="${esc(m.id)}">${esc(m.nome)} · ${nf(m.mb, 0)} MB</button>`).join('') : (E.modelos ? '' : '<button class="btn ghost sm" id="chBaixar">Baixar</button>')}</div>`
@@ -2760,6 +2770,11 @@ function chatRender() {
   const ta = box.querySelector('#chTxt'); ta.value = txtAntigo;
   ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; });
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); chatEnviar(ta.value); } });
+  const ck = box.querySelector('#chChaveOk'); if (ck) ck.onclick = async () => {
+    const v = (box.querySelector('#chChave') || {}).value || ''; if (!v.trim()) return; ck.disabled = true;
+    try { const r = await gas('iaChave', TOKEN, v.trim()); CHAT.nuvem.ligada = !!r.ligada; chatDiz('IA ligada ✅ Agora pode conversar sobre qualquer coisa da dieta. Quando você pedir para registrar ou trocar algo, eu mostro o cartão para confirmar.'); }
+    catch (e) { ck.disabled = false; chatDiz('Não consegui guardar a chave: ' + msgErr(e)); }
+  };
   const b = box.querySelector('#chBaixar'); if (b) b.onclick = () => { window.nativo({ t: 'ia_baixar' }); };
   box.querySelectorAll('[data-modelo]').forEach(x => x.onclick = () => { CHAT.prog = 0; window.nativo({ t: 'ia_baixar', modelo: x.dataset.modelo }); });
   const c = box.querySelector('#chCancel'); if (c) c.onclick = () => { window.nativo({ t: 'ia_cancelar' }); };
@@ -2819,17 +2834,51 @@ function chatEnviar(txt) {
   if (a && a.tipo === 'resposta') { chatDiz(a.texto); return; }
   if (a && a.tipo === 'acao') {
     const nada = a.itens && a.itens.length && !a.itens.some(x => x.achou) && !a.agua;
+    const vago = /\b(aquele|aquela|tipo|restaurante|self.?service|marmita|lanchonete|prato feito|pf|rodizio|buffet|um monte|mais ou menos|sei la|uns|umas|porcao|pedaco)\b/.test(norm(txt)) || (a.itens || []).some(x => x.achou && !x.forte);
+    if ((nada || vago) && CHAT.nuvem && CHAT.nuvem.ligada) { chatNuvem(txt); return; }
     if (nada) { chatDiz('Não achei ' + a.itens.map(x => '"' + x.nome + '"').join(', ') + ' na tabela de alimentos. Escreva de outro jeito, por exemplo "comi 1 iogurte" ou "comi 100 g de frango".'); return; }
     a.estado = 'pendente'; CHAT.msgs.push({ role: 'acao', acao: a, t: Date.now() }); chatGrava(); chatRender(); return;
   }
   let r = null; try { r = cvPergunta(txt); } catch (e) {}
   if (r) { chatDiz(r); return; }
+  if (CHAT.nuvem && CHAT.nuvem.ligada) { chatNuvem(txt); return; }
   const E = CHAT.estado;
   if (!E || !E.baixado) { chatDiz('Isso eu só consigo responder com a IA baixada (botão lá em cima). Sem ela, já entendo coisas como "comi 2 ovos no café", "bebi 1 litro de água", "pesei 79,5", "tira o pão do café", "troca o arroz por batata", "quanto falta hoje?" e "desfaz".'); return; }
   const id = 'c' + Date.now();
   CHAT.msgs.push({ role: 'assistant', content: '', id, t: Date.now() }); CHAT.gerando = id; chatGrava(); chatRender();
   const hist = CHAT.msgs.slice(0, -1).filter(m => (m.role === 'user' || (m.role === 'assistant' && !m.local)) && m.content).slice(-8).map(m => ({ role: m.role, content: m.content }));
   window.nativo({ t: 'ia_chat', id, messages: [{ role: 'system', content: chatContexto(txt) }, ...hist] });
+}
+const IA_FALHA = { sem_chave: 'A IA de conversa ainda não foi ligada.', limite: 'A IA atingiu o limite de mensagens de hoje. Registrar comida, água e peso continua funcionando normal.', chave: 'A chave da IA não foi aceita pelo Google. Cole uma chave nova.' };
+async function chatNuvem(txt) {
+  const hist = CHAT.msgs.filter(m => (m.role === 'user' || m.role === 'assistant') && m.content).slice(-10).map(m => ({ r: m.role === 'user' ? 'u' : 'a', t: m.content }));
+  let ctx = ''; try { ctx = chatContexto(txt); const i = ctx.indexOf('Perfil:'); if (i > 0) ctx = 'Pessoa: ' + (prof.nome || '') + '. Agora: ' + new Date().toLocaleString('pt-BR') + '.\n' + ctx.slice(i); } catch (e) {}
+  const id = 'n' + Date.now();
+  CHAT.msgs.push({ role: 'assistant', content: '', id, t: Date.now() }); CHAT.gerando = id; chatRender();
+  let r = null, falha = '';
+  try { r = await gas('ia', TOKEN, { msgs: hist, ctx }); } catch (e) { falha = msgErr(e); }
+  CHAT.gerando = null;
+  const m = CHAT.msgs.find(x => x.id === id); if (!m) { chatRender(); return; }
+  delete m.id; m.t = Date.now();
+  if (r && r.ok) {
+    m.content = r.resposta || 'Certo.';
+    let n = 0;
+    (r.comandos || []).forEach(c => {
+      let a = null; try { a = cvInterpreta(c); } catch (e) {}
+      if (!a) return;
+      if (a.tipo === 'desfazer') { if (/desfa/i.test(txt)) CHAT.msgs.push({ role: 'assistant', content: cvDesfaz(), t: Date.now(), local: true }); return; }
+      if (a.tipo !== 'acao') return;
+      if (a.itens && a.itens.length && !a.itens.some(x => x.achou) && !a.agua) return;
+      a.estado = 'pendente'; a.daIA = c; CHAT.msgs.push({ role: 'acao', acao: a, t: Date.now() }); n++;
+    });
+    if ((r.comandos || []).length && !n) m.content += '\n\n(Não consegui montar o registro sozinho. Escreva, por exemplo, "comi 100 g de frango no almoço".)';
+  } else {
+    m.local = true;
+    m.content = r ? (IA_FALHA[r.motivo] || 'A IA não respondeu agora (código ' + (r.cod || '?') + '). Tente de novo daqui a pouco.') : (falha || 'Sem internet agora.');
+    if (r && r.motivo === 'sem_chave' && CHAT.nuvem) CHAT.nuvem.ligada = false;
+    if (r && r.motivo === 'chave' && CHAT.nuvem && CHAT.nuvem.dono) CHAT.nuvem.ligada = false;
+  }
+  chatGrava(); chatRender();
 }
 function chatLimpar() { CHAT.msgs = []; chatGrava(); chatRender(); }
 if (window.__nativo) {
@@ -2891,4 +2940,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612071841" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612071857" defer></script></body></html>
