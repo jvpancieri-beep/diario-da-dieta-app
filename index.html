@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612071504"></script><script>
+<script src="ponte.js?v=1.1.1-202612071841"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -347,6 +347,15 @@ body #chBtn{width:36px;height:36px;border-radius:18px}
 .ch-barra textarea{flex:1;resize:none;font:inherit;font-size:16px;border:0;border-radius:22px;padding:11px 16px;background:var(--ch-ia);color:var(--ch-tx);max-height:120px;box-shadow:0 1px .5px rgba(0,0,0,.13)}
 .ch-env{width:46px;height:46px;min-width:46px;border-radius:50%;border:0;background:#00A884;color:#fff;display:grid;place-items:center;font-size:16px}
 .ch-canc{opacity:.6;font-style:italic}
+.ch-cam{width:42px;height:46px;min-width:42px;display:grid;place-items:center;color:var(--ch-sub,#667781);cursor:pointer}
+.ch-sugm{display:flex;flex-direction:column;gap:8px}
+.ch-op{display:flex;flex-direction:column;gap:3px;border-top:1px solid rgba(0,0,0,.08);padding-top:8px}
+.ch-op span{font-size:.86rem}
+.ch-op .btn{align-self:flex-start;margin-top:4px;background:#00A884;color:#fff;border-radius:999px}
+.ch-atal{display:flex;gap:6px;overflow-x:auto;padding:6px 10px 0;background:var(--ch-fundo);align-items:center;scrollbar-width:none}
+.ch-atal::-webkit-scrollbar{display:none}
+.ch-atal span{font-size:.75rem;color:var(--ch-sub,#667781);white-space:nowrap}
+.ch-atal button{border:0;border-radius:999px;padding:7px 12px;background:var(--ch-ia,#fff);color:var(--ch-tx,#111);font-size:.8rem;font-weight:600;white-space:nowrap;box-shadow:0 1px .5px rgba(0,0,0,.13)}
 
 /* ===== Visual 2 (dez/2026): mais limpo. Entra por último e só muda aparência. =====
    Ideia: fundo neutro, cartões brancos sem borda com sombra leve, um botão forte por área,
@@ -787,7 +796,12 @@ function gas(fn,...a){ return new Promise((res,rej)=>google.script.run.withSucce
 function msgErr(e){ const m=String((e&&e.message)||e||'').replace(/^(Exception|Error):\s*/,''); if(m==='SESSAO') return 'Sua sessão venceu. Entre de novo.'; if(/NetworkError|network|Failed to fetch|conex/i.test(m)) return 'Sem internet agora. Tente de novo.'; return m||'Algo deu errado. Tente de novo.'; }
 const clone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
 function aplicaPacote(r){ TOKEN=r.token; CONTA=r.user; try{ localStorage.setItem(TK,TOKEN); localStorage.setItem(CK,JSON.stringify(CONTA)); }catch(e){}
-  CACHE={}; for(const k in (r.docs||{})){ try{ CACHE[k]=JSON.parse(r.docs[k]); }catch(e){} } return r; }
+  CACHE={}; for(const k in (r.docs||{})){ try{ CACHE[k]=JSON.parse(r.docs[k]); }catch(e){} }
+  if(Array.isArray(r.produtos)){ PROD_COMP=r.produtos; try{ localStorage.setItem('diario-dieta-produtos',JSON.stringify(PROD_COMP)); }catch(e){} } return r; }
+// produtos de mercado que qualquer pessoa do app cadastrou (só a tabela nutricional, sem saber quem)
+let PROD_COMP=(()=>{ try{ return JSON.parse(localStorage.getItem('diario-dieta-produtos')||'[]'); }catch(e){ return []; } })(); const PROD_VISTO=new WeakSet();
+function mesclaProdutos(){ try{ if(!S||PROD_VISTO.has(S)) return; }catch(e){ return; } PROD_VISTO.add(S); const ids=new Set((S.custom||[]).map(x=>x.id)); PROD_COMP.forEach(p=>{ if(p&&/^off/.test(p.id)&&p.k>=0&&p.n&&!ids.has(p.id)){ S.custom.push(p); ids.add(p.id); } }); }
+function compartilhaProduto(f){ try{ if(!f||!/^off/.test(f.id)||!GAS||!db||!uid) return; const p={id:f.id,n:String(f.n).slice(0,90),u:'g',b:100,d:f.d||100,k:f.k,p:f.p,c:f.c,g:f.g,f:f.f||0,fonte:f.fonte||'rótulo (Open Food Facts)'}; db.doc('data/users/'+uid+'/produtos/'+f.id).set(p).catch(()=>{}); }catch(e){} }
 async function gasSet(p,d){ try{ await gas('salvar',TOKEN,[{p,d}]); }catch(e){ if(msgErr(e).startsWith('Sua sessão')){ db=null; toast('Sua sessão venceu. Toque no seu nome e entre de novo.'); } throw e; } }
 const gasDb={
   doc:p=>({ get:async()=>({exists:p in CACHE, data:()=>clone(CACHE[p])}),
@@ -1014,7 +1028,7 @@ function weekStats(src){
 function daysLogged(src, from, to){ let n=0; for(let s=from; s<=to; s=addDays(s,1)){ if(hasFood(peek(s,src))) n++; } return n; }
 
 /* ---------- Render: Hoje ---------- */
-function render(){
+function render(){ mesclaProdutos();
   renderPerfilChip();
   document.getElementById('streakTxt').textContent = streak()+(streak()===1?' dia':' dias');
   if(view==='hoje') renderHoje(); else if(view==='prog') renderProg(); else if(view==='treino') renderTreino(); else if(view==='compras') renderCompras(); else renderPlano();
@@ -1371,7 +1385,7 @@ async function offBuscar(q){
   if(sheetMode==='mercado'&&q===offQ) renderSheet(); }
 function renderMercado(body,q){
   if(q!==offQ){ offQ=q; offRes=null; offErr=''; clearTimeout(offTimer); if(q.length>=3) offTimer=setTimeout(()=>offBuscar(q),650); }
-  const cam=('BarcodeDetector' in window)?'<label class="btn ghost sm" for="offCam" style="margin:6px 0">Ler código de barras com a câmera</label><input type="file" id="offCam" accept="image/*" capture="environment" hidden>':'';
+  const cam=(('BarcodeDetector' in window)||window.lerCodigo)?'<label class="btn ghost sm" for="offCam" style="margin:6px 0">Ler código de barras com a câmera</label><input type="file" id="offCam" accept="image/*" capture="environment" hidden>':'';
   let h=cam;
   if(q.length<3) h+='<div class="empty">Busque produtos de marca pelo nome (ex.: granola, pão de forma Wickbold, iogurte Danone) ou digite o código de barras da embalagem.<span class="small">Os valores vêm do rótulo, cadastrados no Open Food Facts. O produto escolhido fica salvo na sua lista.</span></div>';
   else if(offErr) h+=`<div class="empty">${esc(offErr)}</div>`;
@@ -1379,11 +1393,17 @@ function renderMercado(body,q){
   else if(!offRes.length) h+='<div class="empty">Nenhum produto encontrado. Tente outro nome ou lance à mão na aba Rápido.</div>';
   else h+='<ul class="list">'+offRes.map((f,i)=>`<li><button data-off="${i}"><span>${esc(f.n)}<small>100 g · <span class="p">P ${nf(f.p)}</span> · <span class="c">C ${nf(f.c)}</span> · <span class="g">G ${nf(f.g)}</span> · rótulo</small></span><b class="small">${nf(f.k)} kcal</b></button></li>`).join('')+'</ul>';
   body.innerHTML=h;
-  body.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{ const f=offRes[+b.dataset.off]; if(!S.custom.some(x=>x.id===f.id)){ S.custom.unshift(f); save(); }
+  body.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{ const f=offRes[+b.dataset.off]; if(!S.custom.some(x=>x.id===f.id)){ S.custom.unshift(f); save(); compartilhaProduto(f); }
     picked=f.id; sheetMode='alimentos'; renderSheet(); });
   const ci=body.querySelector('#offCam'); if(ci) ci.onchange=async()=>{ const file=ci.files&&ci.files[0]; ci.value=''; if(!file) return;
-    try{ const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']}); const bmp=await createImageBitmap(file); const r=await det.detect(bmp);
-      if(r&&r[0]){ document.getElementById('busca').value=r[0].rawValue; renderSheet(); } else toast('Não achei o código na foto. Tente mais perto e com luz.'); }catch(e){ toast('Não consegui ler o código. Digite os números.'); } };
+    try{ toast('Lendo o código…'); let cod=null;
+      if(window.lerCodigo) cod=await window.lerCodigo(file);
+      else { const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']}); const bmp=await createImageBitmap(file); const r=await det.detect(bmp); cod=r&&r[0]?r[0].rawValue:null; }
+      if(!cod){ toast('Não achei o código na foto. Tente mais perto e com luz.'); return; }
+      if(typeof cvCarregaMercado==='function'){ try{ await cvCarregaMercado(); }catch(e){} }
+      const loc=(typeof CV_MK!=='undefined')?CV_MK.id.get('off'+cod):null;
+      if(loc){ if(!S.custom.some(x=>x.id===loc.id)){ S.custom.unshift({id:loc.id,n:loc.n,u:'g',b:100,d:loc.d,k:loc.k,p:loc.p,c:loc.c,g:loc.g,f:loc.f,fonte:loc.fonte}); save(); compartilhaProduto(loc); } picked=loc.id; sheetMode='alimentos'; toast('Achei: '+loc.n); renderSheet(); return; }
+      document.getElementById('busca').value=cod; renderSheet(); }catch(e){ toast('Não consegui ler o código. Digite os números.'); } };
 }
 
 /* ---------- Cardápio com o que tem em casa ---------- */
@@ -2401,7 +2421,7 @@ function cvMontaItem(it) {
   const forte = !!alts.ap || !!alts.mk || (ws.length > 0 && ws.every(w => norm(f.n).includes(w)));
   return { texto: it.texto, nome: it.nome, achou: true, forte, it, id: f.id, q: cvQtd(f, it), alts: alts.map(a => a.id) };
 }
-function cvFood(id) { return FOOD[id] || CV_MK.id.get(id) || S.custom.find(x => x.id === id) || TACO.find(x => x.id === id); }
+function cvFood(id) { return FOOD[id] || CV_MK.id.get(id) || S.custom.find(x => x.id === id) || TACO.find(x => x.id === id) || (typeof achaAlimento === "function" ? achaAlimento(id) : undefined); }
 function cvEntry(id, q) { const f = cvFood(id); const r = q / f.b; return { id, n: f.n, q, u: f.u, k: Math.round(f.k * r), p: +(f.p * r).toFixed(1), c: +(f.c * r).toFixed(1), g: +(f.g * r).toFixed(1), f: +((f.f || 0) * r).toFixed(1) }; }
 function cvAchaNoDia(d, nome, slot) {
   const q = cvNorm(nome).replace(/^(o|a|os|as)\s+/, ''); const ws = q.split(' ').filter(w => w.length > 2 && !STOP.has(w)).map(w => w.length > 4 ? w.slice(0, -1) : w.replace(/s$/, ''));
@@ -2415,6 +2435,12 @@ function cvInterpreta(txt) {
   const t0 = cvNorm(txt); const dia = cvDia(t0); const d = peek(dia) || blank(dia);
   if (/\?\s*$/.test(String(txt)) || /^(o que|oque|quanto|quanta|quantos|quantas|qual|quais|como|posso|devo|sera|pode|e se|por que|porque|quando)\b/.test(t0)) return null;
   if (/^(desfaz|desfazer|desfaca|volta|voltar|cancela o ultimo|apaga o ultimo|errei)\b/.test(t0)) return { tipo: 'desfazer' };
+  // "comi o do plano (no almoço)": registra a refeição do cardápio
+  if (/\b(comi|almocei|jantei|tomei|lanchei|segui|fiz|foi|era)\b.*\b(d?o plano|d?o cardapio|plano todo)\b/.test(t0) || /^(o )?do plano\b/.test(t0)) {
+    const slot = cvAcharSlot(t0) || cvSlotHora();
+    const itens = (PLANO[slot] || []).map(([id, q]) => { const f = cvFoodX(id); return f ? { texto: f.n, nome: f.n, achou: true, forte: true, id, q, alts: [id] } : null; }).filter(Boolean);
+    if (itens.length) return { tipo: 'acao', dia, slot, itens };
+  }
   // peso
   let m = /\b(?:pesei|peso|pesando|to com|estou com|balanca)\D{0,20}(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:kg|quilos?)?\b/.exec(t0);
   if (m && !/\b(comi|almocei|jantei|tomei|bebi)\b/.test(t0)) { const p = parseFloat(m[1].replace(',', '.')); if (p >= 30 && p <= 300) return { tipo: 'acao', dia, peso: p }; }
@@ -2535,7 +2561,7 @@ function cvAplica(a) {
 }
 function cvGuardaProduto(id) {
   const f = CV_MK.id.get(id); if (!f || S.custom.some(x => x.id === id)) return;
-  S.custom.push({ id: f.id, n: f.n, u: 'g', b: 100, d: f.d, k: f.k, p: f.p, c: f.c, g: f.g, f: f.f, fonte: f.fonte }); save();
+  S.custom.push({ id: f.id, n: f.n, u: 'g', b: 100, d: f.d, k: f.k, p: f.p, c: f.c, g: f.g, f: f.f, fonte: f.fonte }); save(); try { compartilhaProduto(f); } catch (e) {}
 }
 function cvDesfaz() {
   const u = CV_DESFAZ.pop(); if (!u) return 'Não tenho nada para desfazer agora.';
@@ -2545,6 +2571,98 @@ function cvDesfaz() {
 window.__cv = { CV_MK, cvCarregaMercado, cvBusca, cvAjuste, cvCorrige, cvInterpreta, cvPergunta, cvFood, cvAplica, cvDesfaz };
 
 try { setTimeout(cvCarregaMercado, 4000); } catch (e) {}
+
+// código de barras: acha o produto na base do mercado (offline) ou no Open Food Facts (com internet)
+async function cvProdutoPorCodigo(cod) {
+  try { await cvCarregaMercado(); } catch (e) {}
+  const id = 'off' + cod;
+  let f = CV_MK.id.get(id) || S.custom.find(x => x.id === id);
+  if (f) return f;
+  try {
+    const r = await fetch('https://world.openfoodfacts.org/api/v2/product/' + cod + '.json?fields=code,product_name,brands,nutriments,serving_quantity');
+    const j = await r.json(); const p = j && j.product ? offFood({ ...j.product, code: j.product.code || cod }) : null;
+    if (p) { if (!S.custom.some(x => x.id === p.id)) { S.custom.unshift(p); save(); try { compartilhaProduto(p); } catch (e) {} } return p; }
+  } catch (e) {}
+  return null;
+}
+function cvAcaoProduto(f, slot) {
+  const q = f.d > 0 && f.d <= 400 ? f.d : 100;
+  return { tipo: 'acao', dia: ymd(new Date()), slot: slot || cvSlotHora(), itens: [{ texto: f.n, nome: f.n, achou: true, forte: true, id: f.id, q, alts: [f.id] }] };
+}
+window.__cv.cvProdutoPorCodigo = cvProdutoPorCodigo; window.__cv.cvAcaoProduto = cvAcaoProduto;
+
+// ===== Sugestão de refeição: "o que como no jantar?" =====
+const CV_SUG_RE = /\b(o que|oque|oq|q|que) (eu )?(como|comer|posso comer|devo comer|janto|almoco|lancho|tomo no cafe)\b|\bsugest|\bsuger|\bme (da|de|manda) (uma )?ideia|\bideia (de|pra|para)\b|\bmonta (um|uma|o|a|meu|minha)\b|\bo que (cabe|da pra comer)\b/;
+function cvFoodX(id) { try { return cvFood(id) || (typeof achaAlimento === 'function' ? achaAlimento(id) : null); } catch (e) { return null; } }
+function cvEntryX(id, q) { const f = cvFoodX(id); if (!f) return null; const r = q / f.b; return { id, n: f.n, q, u: f.u, k: Math.round(f.k * r), p: +(f.p * r).toFixed(1), c: +(f.c * r).toFixed(1), g: +(f.g * r).toFixed(1), f: +((f.f || 0) * r).toFixed(1) }; }
+function cvEscala(itens, fator) {
+  return itens.map(([id, q]) => { const f = cvFoodX(id); if (!f) return null; if (f.u !== 'g') return [id, q]; return [id, Math.max(10, Math.round(q * fator / 10) * 10)]; }).filter(Boolean);
+}
+function cvSugere(txt) {
+  const t = cvNorm(txt); if (!CV_SUG_RE.test(t)) return null;
+  const dia = cvDia(t); const d = peek(dia) || blank(dia); const M = metasDia(dia); const tot = dayTot(d);
+  const idx = s => SLOTS.findIndex(x => x.id === s);
+  let slot = cvAcharSlot(t);
+  if (!slot) { const h = idx(cvSlotHora()); const vazio = SLOTS.slice(h).find(s => !(d.ref[s.id] || []).length); slot = vazio ? vazio.id : cvSlotHora(); }
+  const rest = { k: M.kcal - tot.k, p: M.p - tot.p };
+  if (rest.k < 80) return { tipo: 'resposta', texto: `Hoje você já chegou na meta (${nf(tot.k)} de ${nf(M.kcal)} kcal). Se bater fome, vá de algo leve e com proteína: iogurte natural, ovo cozido, peito de peru ou salada.` };
+  // reparte o que falta entre as refeições ainda vazias, pelo peso de cada uma no plano
+  const ini = dia === ymd(new Date()) ? Math.min(idx(slot), idx(cvSlotHora())) : 0;
+  const abertas = SLOTS.filter(s => s.id === slot || (idx(s.id) >= ini && !(d.ref[s.id] || []).length));
+  const kPlano = s => sum(PLANO[s].map(([id, q]) => cvEntryX(id, q)).filter(Boolean)).k || 1;
+  const share = kPlano(slot) / abertas.reduce((a, s) => a + kPlano(s.id), 0);
+  const alvo = { k: Math.round(rest.k * share), p: Math.max(0, Math.round(rest.p * share)) };
+  const ops = []; const vistos = new Set();
+  const add = (titulo, itens) => {
+    const base = sum(itens.map(([id, q]) => cvEntryX(id, q)).filter(Boolean)); if (!base.k) return;
+    const fator = Math.min(1.6, Math.max(0.5, alvo.k / base.k)); const esc = cvEscala(itens, fator);
+    const es = esc.map(([id, q]) => cvEntryX(id, q)).filter(Boolean); const s = sum(es); const sig = es.map(e => e.id).sort().join();
+    if (vistos.has(sig)) return; vistos.add(sig); ops.push({ titulo, itens: esc.map(([id, q]) => ({ id, q })), k: s.k, p: s.p, nomes: es.map(e => { const n = e.n.replace(/\s*\(.*\)$/, '').split(',')[0]; return e.u === 'g' ? n + ' ' + nf(e.q) + ' g' : nf(e.q) + '× ' + n; }) });
+  };
+  add('Do seu plano', PLANO[slot]);
+  // variações: troca a proteína e o carbo principais por equivalentes (mesma proteína / mesmo carbo)
+  const PS = ['frango', 'patinho', 'frangocremoso'], CS = ['arroz', 'batata', 'macarrao'];
+  const troca = (itens, grupo, campo, k) => { const i = itens.findIndex(([id]) => grupo.includes(id)); if (i < 0) return null; const [id, q] = itens[i]; const novo = grupo[(grupo.indexOf(id) + k) % grupo.length]; const a = cvFoodX(id), b = cvFoodX(novo); if (!a || !b || !b[campo]) return null; const out = itens.slice(); out[i] = [novo, Math.round(q * a[campo] / b[campo] / 10) * 10]; return out; };
+  for (let k = 1; k <= 2; k++) { let v = troca(PLANO[slot], PS, 'p', k); v = v ? (troca(v, CS, 'c', k) || v) : troca(PLANO[slot], CS, 'c', k); if (v) add('Variação ' + k, v); }
+  (S.favs || []).filter(f => f.slot === slot).slice(0, 2).forEach(f => add('Favorita: ' + f.n, f.it.map(e => [e.id, e.q]).filter(([id]) => id)));
+  for (let i = 1; i <= 7 && ops.length < 3; i++) { const o = (peek(addDays(dia, -i)) || blank(dia)).ref[slot] || []; if (o.length && o.every(e => e.id)) add(i === 1 ? 'Como ontem' : 'Como em ' + fmtDia(addDays(dia, -i)), o.map(e => [e.id, e.q])); }
+  if (!ops.length) return { tipo: 'resposta', texto: 'Ainda não tenho base para sugerir essa refeição. Registre algumas vezes ou monte o cardápio em Plano.' };
+  ops.sort((a, b) => Math.abs(a.k - alvo.k) + Math.abs(a.p - alvo.p) * 4 - (Math.abs(b.k - alvo.k) + Math.abs(b.p - alvo.p) * 4));
+  const texto = `Para o ${cvSlotNome(slot).toLowerCase()}, cabem cerca de ${nf(alvo.k)} kcal e ${nf(alvo.p)} g de proteína (faltam ${nf(rest.k)} kcal no dia). Ajustei as quantidades:`;
+  return { tipo: 'sugestao', dia, slot, texto, opcoes: ops.slice(0, 3) };
+}
+window.__cv.cvSugere = cvSugere;
+
+// ===== Atalhos: o que você mais registra nesse horário (últimos 30 dias) =====
+function cvFrequentes(slot, n) {
+  const hoje = ymd(new Date()); const cont = new Map();
+  for (let i = 1; i <= 30; i++) { const d = peek(addDays(hoje, -i)); if (!d) continue; (d.ref[slot] || []).forEach(e => { if (!e.id || !cvFoodX(e.id)) return; const k = e.id; const c = cont.get(k) || { id: e.id, q: {}, n: 0, ult: i }; c.n++; c.q[e.q] = (c.q[e.q] || 0) + 1; cont.set(k, c); }); }
+  const jaHoje = new Set(((peek(hoje) || blank(hoje)).ref[slot] || []).map(e => e.id));
+  return [...cont.values()].filter(c => c.n >= 2 && !jaHoje.has(c.id)).sort((a, b) => b.n - a.n || a.ult - b.ult).slice(0, n || 4)
+    .map(c => { const q = +Object.entries(c.q).sort((a, b) => b[1] - a[1])[0][0]; const f = cvFoodX(c.id); const nome = f.n.replace(/\s*\(.*\)$/, '').split(',')[0]; return { id: c.id, q, rot: f.u === 'g' ? nome + ' ' + nf(q) + ' g' : nf(q) + '× ' + nome }; });
+}
+window.__cv.cvFrequentes = cvFrequentes;
+
+// ===== Check-in semanal em conversa =====
+const CV_CHK_RE = /\b(check ?-?in|como (foi|ta|esta|anda) (a |minha )?semana|resumo da semana|balanco da semana|minha semana)\b/;
+function cvCheckin(txt) {
+  const t = cvNorm(txt); if (!CV_CHK_RE.test(t)) return null;
+  const hoje = ymd(new Date()); const ini = addDays(hoje, -6); const M = S.metas;
+  let nd = 0, k = 0, p = 0, tr = 0; for (let s = ini; s <= hoje; s = addDays(s, 1)) { const d = peek(s); if (d && hasFood(d)) { nd++; const x = dayTot(d); k += x.k; p += x.p; } if (d && d.treino) tr++; }
+  const ws = weights().filter(w => w.d >= ini);
+  const r = recommend(S);
+  let txt2 = `Últimos 7 dias: ${nd} dia${nd === 1 ? '' : 's'} com refeições registradas`;
+  if (nd) txt2 += `, média de ${nf(k / nd)} kcal (meta ${nf(M.kcal)}) e ${nf(p / nd)} g de proteína (meta ${nf(M.p)})`;
+  txt2 += `. ${ws.length} pesage${ws.length === 1 ? 'm' : 'ns'}${tr ? ' e ' + tr + ' dia' + (tr > 1 ? 's' : '') + ' de treino' : ''}.\n\n${r.title}. ${r.txt}`;
+  if (nd && p / nd < M.p * 0.85) txt2 += `\n\nPonto de atenção: a proteína ficou em ${nf(p / nd / M.p * 100)}% da meta. Vale reforçar no lanche e na ceia.`;
+  return { tipo: 'checkin', texto: txt2, aplicar: r.kind === 'cut' ? { cg: r.cg, kc: r.kc, acao: r.acao || `Corte de ${r.pct}% no carbo (−${r.cg} g)`, perda: r.loss } : null };
+}
+function cvAplicaCheckin(ap) {
+  const M = S.metas; S.metas.c = M.c - ap.cg; S.metas.kcal = M.kcal - ap.kc;
+  S.checkins.push({ data: ymd(new Date()), acao: ap.acao, kcal: S.metas.kcal, perda: ap.perda != null ? +(+ap.perda).toFixed(2) : undefined }); save(); try { render(); } catch (e) {}
+  return `Pronto, metas novas: ${nf(S.metas.kcal)} kcal e ${nf(S.metas.c)} g de carbo por dia. Proteína e gordura ficaram iguais.`;
+}
+window.__cv.cvCheckin = cvCheckin;
 
 /* ---------- Assistente offline (IA no próprio celular, só no app nativo) ---------- */
 /* Inserido por scripts/build_html.py dentro do script principal: usa S, prof, metasDia, dayTot, searchFoods etc. */
@@ -2619,13 +2737,25 @@ function chatAcaoHTML(m, idx) {
   h += `${tot ? `<div class="small muted">Total: ${Math.round(tot)} kcal${a.dia !== ymd(new Date()) ? ' · ontem' : ''}</div>` : ''}<div class="row" style="gap:8px"><button class="btn sm" data-ok>Confirmar</button><button class="btn ghost sm" data-nao>Cancelar</button></div></div>`;
   return h;
 }
+function chatAtalhosHTML() {
+  if (CHAT.gerando || chatPendente()) return ''; let fr = []; const sl = cvSlotHora(); try { fr = cvFrequentes(sl, 4); } catch (e) {}
+  if (!fr.length) return ''; CHAT.atalhos = { slot: sl, fr };
+  return `<div class="ch-atal"><span>${esc(cvSlotNome(sl))}:</span>${fr.map((x, j) => `<button data-atal="${j}">${esc(x.rot)}</button>`).join('')}</div>`;
+}
+function chatChkHTML(m, i) {
+  const c = m.chk; const bt = c.aplicar && !c.feito ? `<div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" data-chk="${i}:1">Aplicar ajuste</button><button class="btn ghost sm" data-chk="${i}:0">Manter como está</button></div>` : '';
+  return `<div class="ch-msg ia">${esc(c.texto)}${bt}<span class="ch-h">${chatHora(m.t)}</span></div>`;
+}
+function chatSugHTML(m, i) {
+  const g = m.sug; return `<div class="ch-msg ia ch-sugm">${esc(g.texto)}${g.opcoes.map((o, j) => `<div class="ch-op"><b>${j + 1}. ${esc(o.titulo)}</b><span>${esc(o.nomes.join(' · '))}</span><span class="small muted">${nf(o.k)} kcal · ${nf(o.p)} g de proteína</span><button class="btn sm" data-sugop="${i}:${j}">Comer esta</button></div>`).join('')}<span class="ch-h">${chatHora(m.t)}</span></div>`;
+}
 function chatRender() {
   const box = document.getElementById('chCorpo'); if (!box || !CHAT.aberto) return; const E = CHAT.estado || { baixado: false, modelos: null };
-  const sug = ['Comi 2 ovos e 1 pão no café', 'Bebi 500 ml de água', 'Quanto falta hoje?', 'Troca o arroz do almoço por batata', 'O que eu comi hoje?'];
+  const sug = ['Comi 2 ovos e 1 pão no café', 'O que como no jantar?', 'Bebi 500 ml de água', 'Quanto falta hoje?', 'Troca o arroz do almoço por batata', 'O que eu comi hoje?'];
   const txtAntigo = (document.getElementById('chTxt') || {}).value || '';
   box.innerHTML = `${chatBaixarHTML(E)}<div id="chLista" class="ch-lista">${CHAT.msgs.length ? '' : `<div class="ch-msg ia">Oi! Me conta o que você comeu, bebeu ou pesou, que eu registro. Também troco e tiro alimentos e respondo quanto falta. Pode usar o microfone do teclado.${CV_MK.lista.length ? '\n\nConheço ' + nf(CV_MK.lista.length) + ' produtos de mercado com marca (ex.: "comi um iogurte Danone").' : ''}<span class="ch-h">${chatHora()}</span></div><div class="ch-sug">${sug.map(s => `<button class="btn ghost sm" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
-      ${CHAT.msgs.map((m, i) => m.role === 'acao' ? chatAcaoHTML(m, i) : `<div class="ch-msg ${m.role === 'user' ? 'eu' : 'ia'}" ${i === CHAT.msgs.length - 1 && m.id ? 'id="chUlt"' : ''}>${esc(m.content || '')}${m.id && !m.content ? '<span class="ch-dig">digitando…</span>' : ''}<span class="ch-h">${chatHora(m.t)}</span></div>`).join('')}</div>
-    <div class="ch-barra"><textarea id="chTxt" rows="1" placeholder="Mensagem" ${CHAT.gerando ? 'disabled' : ''}></textarea>
+      ${CHAT.msgs.map((m, i) => m.role === 'acao' ? chatAcaoHTML(m, i) : m.role === 'sug' ? chatSugHTML(m, i) : m.role === 'chk' ? chatChkHTML(m, i) : `<div class="ch-msg ${m.role === 'user' ? 'eu' : 'ia'}" ${i === CHAT.msgs.length - 1 && m.id ? 'id="chUlt"' : ''}>${esc(m.content || '')}${m.id && !m.content ? '<span class="ch-dig">digitando…</span>' : ''}<span class="ch-h">${chatHora(m.t)}</span></div>`).join('')}</div>
+    ${chatAtalhosHTML()}<div class="ch-barra"><label class="ch-cam" for="chCod" aria-label="Ler código de barras" title="Ler código de barras"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></label><input type="file" id="chCod" accept="image/*" capture="environment" hidden><textarea id="chTxt" rows="1" placeholder="Mensagem" ${CHAT.gerando ? 'disabled' : ''}></textarea>
       ${CHAT.gerando ? '<button class="ch-env" id="chParar" aria-label="Parar">■</button>' : '<button class="ch-env" id="chEnviar" aria-label="Enviar"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button>'}</div>`;
   const ta = box.querySelector('#chTxt'); ta.value = txtAntigo;
   ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; });
@@ -2634,7 +2764,16 @@ function chatRender() {
   box.querySelectorAll('[data-modelo]').forEach(x => x.onclick = () => { CHAT.prog = 0; window.nativo({ t: 'ia_baixar', modelo: x.dataset.modelo }); });
   const c = box.querySelector('#chCancel'); if (c) c.onclick = () => { window.nativo({ t: 'ia_cancelar' }); };
   box.querySelectorAll('[data-sug]').forEach(x => x.onclick = () => chatEnviar(x.dataset.sug));
+  box.querySelectorAll('[data-atal]').forEach(x => x.onclick = () => { const A = CHAT.atalhos; const it = A.fr[+x.dataset.atal]; const f = cvFoodX(it.id);
+    CHAT.msgs.push({ role: 'user', content: 'Comi ' + it.rot, t: Date.now() });
+    CHAT.msgs.push({ role: 'acao', acao: { tipo: 'acao', dia: ymd(new Date()), slot: A.slot, estado: 'pendente', itens: [{ texto: f.n, nome: f.n, achou: true, forte: true, id: it.id, q: it.q, alts: [it.id] }] }, t: Date.now() }); chatGrava(); chatRender(); });
+  box.querySelectorAll('[data-chk]').forEach(x => x.onclick = () => { const [i, sim] = x.dataset.chk.split(':').map(Number); const c = CHAT.msgs[i].chk; c.feito = true; chatDiz(sim ? cvAplicaCheckin(c.aplicar) : 'Ok, metas mantidas. Na próxima semana eu olho de novo.'); });
+  box.querySelectorAll('[data-sugop]').forEach(x => x.onclick = () => { const [i, j] = x.dataset.sugop.split(':').map(Number); const g = CHAT.msgs[i].sug; const o = g.opcoes[j];
+    CHAT.msgs.forEach(m => { if (m.role === 'acao' && m.acao.estado === 'pendente') m.acao.estado = 'cancelado'; });
+    const a = { tipo: 'acao', dia: g.dia, slot: g.slot, estado: 'pendente', itens: o.itens.map(it => { const f = cvFoodX(it.id); return { texto: f.n, nome: f.n, achou: true, forte: true, id: it.id, q: it.q, alts: [it.id] }; }) };
+    CHAT.msgs.push({ role: 'acao', acao: a, t: Date.now() }); chatGrava(); chatRender(); });
   const en = box.querySelector('#chEnviar'); if (en) en.onclick = () => chatEnviar(ta.value);
+  const cod = box.querySelector('#chCod'); if (cod) cod.onchange = () => { const f = cod.files && cod.files[0]; cod.value = ''; if (f) chatCodigo(f); };
   const pa = box.querySelector('#chParar'); if (pa) pa.onclick = () => window.nativo({ t: 'ia_parar' });
   box.querySelectorAll('[data-acao]').forEach(card => {
     const m = CHAT.msgs[+card.dataset.acao]; const a = m.acao;
@@ -2649,6 +2788,15 @@ function chatRender() {
 function chatDiz(txt) { CHAT.msgs.push({ role: 'assistant', content: txt, t: Date.now(), local: true }); chatGrava(); chatRender(); }
 function chatConfirma(a) { const feito = cvAplica(a); a.estado = 'feito'; chatDiz(feito.length ? 'Feito ✅ ' + feito.join('; ') + '.\n\n' + cvResumoDia(a.dia) + '\n\nSe errei, é só dizer "desfaz".' : 'Não tinha nada para registrar.'); }
 function chatPendente() { for (let i = CHAT.msgs.length - 1; i >= 0; i--) { const m = CHAT.msgs[i]; if (m.role === 'acao') return m.acao.estado === 'pendente' ? m.acao : null; } return null; }
+async function chatCodigo(file) {
+  CHAT.msgs.forEach(m => { if (m.role === 'acao' && m.acao.estado === 'pendente') m.acao.estado = 'cancelado'; });
+  CHAT.msgs.push({ role: 'user', content: '📷 código de barras', t: Date.now() }); chatGrava(); chatRender();
+  let cod = null; try { if (!window.lerCodigo) { chatDiz('O leitor de código ainda está carregando. Tente de novo em alguns segundos.'); return; } cod = await window.lerCodigo(file); } catch (e) { cod = null; }
+  if (!cod) { chatDiz('Não consegui ler o código na foto. Tente mais perto, com o código reto e com luz. Se preferir, escreva os números aqui.'); return; }
+  let f = null; try { f = await cvProdutoPorCodigo(cod); } catch (e) {}
+  if (!f) { chatDiz('Li o código ' + cod + ', mas esse produto não está na base do mercado' + (navigator.onLine ? ' nem no Open Food Facts' : ' (e estou sem internet para procurar fora)') + '. Escreva o que comeu, por exemplo "comi 1 iogurte".'); return; }
+  const a = cvAcaoProduto(f); a.estado = 'pendente'; CHAT.msgs.push({ role: 'acao', acao: a, t: Date.now() }); chatGrava(); chatRender();
+}
 function chatEnviar(txt) {
   txt = String(txt || '').trim(); if (!txt || CHAT.gerando) return;
   const ta = document.getElementById('chTxt'); if (ta) ta.value = '';
@@ -2661,6 +2809,11 @@ function chatEnviar(txt) {
     if (aj && aj.mudou) { const i = CHAT.msgs.findIndex(m => m.acao === pend); const [cm] = CHAT.msgs.splice(i, 1); CHAT.msgs.push({ role: 'assistant', content: 'Certo, ajustei (' + aj.mudou.join('; ') + ').', t: Date.now(), local: true }); cm.t = Date.now(); CHAT.msgs.push(cm); chatGrava(); chatRender(); return; }
   }
   CHAT.msgs.forEach(m => { if (m.role === 'acao' && m.acao.estado === 'pendente') m.acao.estado = 'cancelado'; });
+  let ck = null; try { ck = cvCheckin(txt); } catch (e) { ck = null; }
+  if (ck) { CHAT.msgs.push({ role: 'chk', chk: ck, t: Date.now() }); chatGrava(); chatRender(); return; }
+  let sg = null; try { sg = cvSugere(txt); } catch (e) { sg = null; }
+  if (sg && sg.tipo === 'resposta') { chatDiz(sg.texto); return; }
+  if (sg && sg.tipo === 'sugestao') { CHAT.msgs.push({ role: 'sug', sug: sg, t: Date.now() }); chatGrava(); chatRender(); return; }
   let a = null; try { a = cvInterpreta(txt); } catch (e) { a = null; }
   if (a && a.tipo === 'desfazer') { chatDiz(cvDesfaz()); return; }
   if (a && a.tipo === 'resposta') { chatDiz(a.texto); return; }
@@ -2689,8 +2842,53 @@ if (window.__nativo) {
   p.querySelector('#chFechar').onclick = chatFechar; p.querySelector('#chLimpar').onclick = chatLimpar;
 }
 
+/* ===== Avisos no iPhone (notificações de verdade, só no app instalado) =====
+   O app pede permissão, inscreve o aparelho e guarda a inscrição na conta (data/users/<id>/push/sub).
+   Um robô no GitHub pergunta ao servidor o que avisar e entrega. */
+const AV_PUB = 'BCJr4qXC_xElMnbZZyJec1b1OhiITNMKDzAbtu0AencCSGgRUmZoIub5MkRU6tx10Z2hMXcRBQriV3ym6DvTU5E';
+const AV_CFG_PADRAO = { refeicoes: true, agua: true, peso: true, inteligente: true, checkin: true };
+const AV = { estado: null, cfg: null };
+function avPode() { return !!(window.__pwa && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window); }
+function avInstalado() { return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches; }
+function avChave(b64) { const p = '='.repeat((4 - b64.length % 4) % 4); const s = atob((b64 + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...s].map(c => c.charCodeAt(0))); }
+function avLeCfg() { try { return { ...AV_CFG_PADRAO, ...JSON.parse(localStorage.getItem('diario-dieta-avisos') || '{}') }; } catch (e) { return { ...AV_CFG_PADRAO }; } }
+async function avAtual() { if (!avPode() || Notification.permission !== 'granted') return null; try { const r = await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
+async function avGuarda(sub) { if (!db || !uid) throw new Error('Entre na sua conta para ligar os avisos.'); await db.doc('data/users/' + uid + '/push/sub').set({ sub: sub.toJSON(), cfg: AV.cfg, perfil: prof && prof.id, em: new Date().toISOString() }); }
+async function avLigar() {
+  if (!avInstalado()) { toast('Primeiro adicione o app à Tela de Início pelo Safari.'); return; }
+  const perm = await Notification.requestPermission(); if (perm !== 'granted') { toast('Sem permissão. Ligue em Ajustes > Notificações > Diário da Dieta.'); return; }
+  const r = await navigator.serviceWorker.ready; let sub = await r.pushManager.getSubscription();
+  if (!sub) sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: avChave(AV_PUB) });
+  await avGuarda(sub); AV.estado = 'ligado'; toast('Avisos ligados');
+}
+async function avDesligar() { const sub = await avAtual(); if (sub) { try { await sub.unsubscribe(); } catch (e) {} } try { await db.doc('data/users/' + uid + '/push/sub').delete(); } catch (e) {} AV.estado = 'desligado'; toast('Avisos desligados'); }
+function avisosHTML() {
+  if (!window.__pwa) return ''; AV.cfg = AV.cfg || avLeCfg();
+  const it = [['refeicoes', 'Refeições', 'no horário de cada uma'], ['inteligente', 'Avisos inteligentes', 'refeição sem registro e proteína faltando às 18h'], ['agua', 'Água', '10h, 14h e 17h, se estiver atrás'], ['peso', 'Pesagem', '6h, se ainda não pesou'], ['checkin', 'Check-in da semana', 'domingo às 9h']];
+  let corpo;
+  if (!avPode()) corpo = '<span class="small muted">Este aparelho não aceita avisos. No iPhone, precisa do iOS 16.4 ou mais e do app adicionado à Tela de Início.</span>';
+  else if (!avInstalado()) corpo = '<span class="small">Para receber avisos, abra o app pelo ícone da Tela de Início (Safari > Compartilhar > Adicionar à Tela de Início).</span>';
+  else if (AV.estado === 'ligado') corpo = '<div class="small" style="color:var(--good);font-weight:700">Ligados neste aparelho</div>' + it.map(([k, n, s]) => `<div class="chk" style="align-items:center"><span style="flex:1"><b>${n}</b><br><span class="small muted">${s}</span></span><button class="switch" role="switch" data-av="${k}" aria-checked="${AV.cfg[k] !== false}" aria-label="${n}"></button></div>`).join('') + '<button class="btn ghost sm" id="avOff" style="align-self:flex-start">Desligar avisos</button>';
+  else corpo = '<span class="small">O app avisa nos horários das refeições, da água e da pesagem, e lembra quando falta proteína ou uma refeição ficou sem registro.</span><button class="btn sm" id="avOn" style="align-self:flex-start">Ligar avisos</button>';
+  return `<div class="card" id="avCard"><div class="row between"><h2>Avisos no celular</h2></div>${corpo}</div>`;
+}
+function avBind(v) {
+  const on = v.querySelector('#avOn'); if (on) on.onclick = async () => { on.disabled = true; try { await avLigar(); } catch (e) { toast(msgErr(e)); } renderPlano(); };
+  const off = v.querySelector('#avOff'); if (off) off.onclick = async () => { await avDesligar(); renderPlano(); };
+  v.querySelectorAll('[data-av]').forEach(b => b.onclick = async () => { const k = b.dataset.av; AV.cfg[k] = AV.cfg[k] === false; try { localStorage.setItem('diario-dieta-avisos', JSON.stringify(AV.cfg)); } catch (e) {} b.setAttribute('aria-checked', AV.cfg[k] !== false); const sub = await avAtual(); if (sub) avGuarda(sub).catch(() => {}); });
+}
+if (window.__pwa) {
+  const _lh = lembretesHTML, _lb = bindLembretes;
+  lembretesHTML = function () { return avisosHTML() + _lh(); };
+  bindLembretes = function (v) { avBind(v); return _lb(v); };
+  // descobre se já está ligado e mantém o perfil ativo atualizado na inscrição
+  setTimeout(async () => { const sub = await avAtual(); AV.estado = sub && Notification.permission === 'granted' ? 'ligado' : 'desligado'; if (sub && db && uid) avGuarda(sub).catch(() => {}); }, 5000);
+  // aberto por um aviso: ?abrir=chat ou ?abrir=checkin
+  setTimeout(() => { const q = new URLSearchParams(location.search).get('abrir'); if (!q || typeof chatAbrir !== 'function') return; history.replaceState(null, '', location.pathname); chatAbrir(); if (q === 'checkin' && typeof chatEnviar === 'function') chatEnviar('Como foi minha semana?'); }, 2500);
+}
+
 connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Promise.all([setupVoice(),initExtras()]).then(()=>render());
 })();
 </script>
 
-</body></html>
+<script src="codigo.js?v=1.1.1-202612071841" defer></script></body></html>
