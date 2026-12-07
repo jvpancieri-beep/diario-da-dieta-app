@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612071423"></script><script>
+<script src="ponte.js?v=1.1.1-202612071441"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -425,6 +425,60 @@ h2{font-size:1.12rem;letter-spacing:-.01em}
 /* links de ação discretos */
 .linkbtn{font-weight:600;color:var(--accent)}
 #hdrEyebrow{text-transform:uppercase;letter-spacing:.05em;font-size:.72rem}
+
+/* ===== Visual 3 (dez/2026): tela Hoje mais bem montada =====
+   Topo colorido com o anel grande e os números dos lados, macros numa faixa branca,
+   refeições numa lista só e botão central "+" na barra de baixo. */
+:root{--hero:#003641;--hero-ink:#FFFFFF;--hero-mut:rgba(255,255,255,.72);--ring-hero:#4FD1BF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hero:#123B40;--hero-mut:rgba(255,255,255,.66)}}
+:root[data-theme="dark"]{--hero:#123B40;--hero-mut:rgba(255,255,255,.66)}
+
+.hero{background:var(--hero)!important;color:var(--hero-ink);padding:22px 14px 14px!important;border-radius:28px!important;gap:18px!important;
+  --ring-track:rgba(255,255,255,.16);--ring-on:var(--ring-hero)}
+.hero .summary{display:grid;grid-template-columns:1fr 150px 1fr;gap:6px;align-items:center;justify-items:center}
+.hero .ring{width:150px;height:150px}
+.hero .ring .big{font-size:2.3rem;color:var(--hero-ink)}
+.hero .ring .muted{color:var(--hero-mut)!important}
+.hero .hs{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.hero .hs b{font-size:1.3rem;font-weight:700;letter-spacing:-.01em}
+.hero .hs span{font-size:.76rem;color:var(--hero-mut)}
+.hero .macros{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:var(--surface);color:var(--ink);border-radius:20px;padding:14px 14px 15px}
+.hero .macro .lab{flex-direction:column;align-items:flex-start;gap:1px;font-size:.74rem;color:var(--muted)}
+.hero .macro .lab b{color:var(--ink);font-size:.98rem}
+.hero .macro .bar{margin-top:7px;height:5px}
+.hero .kpis{display:none}
+@media (max-width:360px){.hero .summary{grid-template-columns:1fr 128px 1fr}.hero .ring{width:128px;height:128px}.hero .ring .big{font-size:1.9rem}.hero .macros{grid-template-columns:repeat(2,1fr)}}
+
+/* refeições: uma lista só, linhas compactas */
+.meals{display:flex;flex-direction:column;background:var(--surface);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.meals .meal{box-shadow:none!important;border-radius:0!important;background:transparent}
+.meals .meal+.meal{border-top:1px solid var(--line)!important}
+.meals .meal-h{padding:12px 14px;gap:12px;justify-content:flex-start}
+.meals .meal-h .t{flex:1;min-width:0}
+.meals .meal-h .t h3{font-size:.98rem;margin:0}
+.meals .meal-h .t>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.78rem}
+.meals .meal-h .row{gap:8px;flex:none}
+.m-ic{width:42px;height:42px;border-radius:14px;background:var(--surface-2);display:grid;place-items:center;font-size:1.25rem;flex:none}
+.meal.tem .m-ic{background:var(--accent-soft)}
+.meals .meal-h .k{font-size:.98rem}
+.meals .meal-h .k small{font-weight:500;color:var(--muted);font-size:.72rem}
+.meals .btn.comi{background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:999px;padding:7px 12px;font-size:.8rem;white-space:nowrap}
+.meals .addbtn{width:32px;height:32px}
+.meals .items{padding:0 14px 6px 68px}
+.meals .meal-f{padding:0 14px 10px 68px;justify-content:flex-start}
+
+/* barra de baixo com botão central */
+.tabs nav{grid-template-columns:repeat(2,1fr) 76px repeat(3,1fr)}
+.tabs .fab{position:relative}
+.tabs .fab i{position:absolute;left:50%;top:-18px;transform:translateX(-50%);width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,54,65,.32)}
+.tabs .fab svg{width:26px;height:26px}
+#chBtn{display:none!important}
+/* refeição registrada: fechada mostra só o resumo; toque no nome abre os itens */
+.meals .m-det{display:none}
+.meals .meal.aberta .m-det{display:block}
+.meals .meal.tem .t{cursor:pointer}
+.meals .chev{display:inline-block;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 0 3px 8px;transition:transform .15s}
+.meals .meal.aberta .chev{transform:rotate(-135deg);margin-bottom:-1px}
 </style>
 
 <div class="app" id="app">
@@ -444,11 +498,13 @@ h2{font-size:1.12rem;letter-spacing:-.01em}
   <section id="v-hoje" class="view" style="display:flex;flex-direction:column;gap:14px">
     <div class="week" id="week"></div>
 
-    <div class="card">
+    <div class="card hero" id="resumo">
       <div class="summary">
+        <div class="hs" id="hsComeu"></div>
         <div class="ring" id="ring"></div>
-        <div class="macros" id="macros"></div>
+        <div class="hs" id="hsMeta"></div>
       </div>
+      <div class="macros" id="macros"></div>
       <div class="kpis" id="kpis"></div>
     </div>
 
@@ -459,7 +515,7 @@ h2{font-size:1.12rem;letter-spacing:-.01em}
     </div>
 
     <div class="row between" style="margin-top:4px"><span class="eyebrow">Refeições</span><button class="linkbtn" id="casaHoje" type="button">🏠 Montar com o que tenho em casa</button></div>
-    <div id="meals" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div id="meals" class="meals"></div>
     <form class="card voice" id="vz">
       <div class="row between"><span class="eyebrow">Pedir ao Claude</span><span class="small muted">troca, sobra, foto do prato</span></div>
       <div class="vrow">
@@ -509,6 +565,7 @@ h2{font-size:1.12rem;letter-spacing:-.01em}
 <div class="tabs"><nav role="tablist">
   <button role="tab" data-v="hoje" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Hoje</button>
   <button role="tab" data-v="prog" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Evolução</button>
+  <button type="button" class="fab" id="fabMais" aria-label="Registrar ou pedir ao assistente"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></button>
   <button role="tab" data-v="treino" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Treino</button>
   <button role="tab" data-v="compras" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 8H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>Compras</button>
   <button role="tab" data-v="plano" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>Plano</button>
@@ -887,6 +944,7 @@ function renderWeek(){
   w.querySelector('#wPrev').onclick=()=>{ sel=addDays(sel,-7); renderHoje(); };
   w.querySelector('#wNext').onclick=()=>{ sel=addDays(sel,7); renderHoje(); };
 }
+const MEAL_ABERTA=new Set();
 function renderHoje(){
   const today=ymd(new Date()); const d=peek(sel)||blank(sel); const t=dayTot(d); const M=metasDia(sel);
   document.getElementById('hdrTitle').textContent = sel===today ? 'Hoje' : (sel===addDays(today,-1)?'Ontem':DOW[parse(sel).getDay()]+', '+fmtDia(sel));
@@ -894,7 +952,9 @@ function renderHoje(){
   renderWeek();
   // anel
   const rest = M.kcal - t.k, pct = Math.min(t.k/M.kcal,1), R=56, C=2*Math.PI*R, over = rest<0;
-  document.getElementById('ring').innerHTML = `<svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="${R}" fill="none" stroke="var(--surface-2)" stroke-width="12"/><circle cx="66" cy="66" r="${R}" fill="none" stroke="${over?'var(--warn)':'var(--accent)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}"/></svg><div class="center"><span class="big">${nf(Math.abs(rest))}</span><span class="small muted">${over?'kcal acima':'kcal restantes'}</span></div>`;
+  document.getElementById('ring').innerHTML = `<svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="${R}" fill="none" stroke="var(--ring-track,var(--surface-2))" stroke-width="12"/><circle cx="66" cy="66" r="${R}" fill="none" stroke="${over?'var(--warn)':'var(--ring-on,var(--accent))'}" stroke-width="12" stroke-linecap="${pct>0.005?'round':'butt'}" stroke-dasharray="${C*pct} ${C}"/></svg><div class="center"><span class="big">${nf(Math.abs(rest))}</span><span class="small muted">${over?'kcal acima':'kcal restantes'}</span></div>`;
+  const hc=document.getElementById('hsComeu'), hm=document.getElementById('hsMeta');
+  if(hc) hc.innerHTML=`<b>${nf(t.k)}</b><span>consumidas</span>`; if(hm) hm.innerHTML=`<b>${nf(M.kcal)}</b><span>meta do dia</span>`;
   const mac = [['Proteína','p',t.p,M.p,'prot'],['Carboidrato','c',t.c,M.c,'carb'],['Gordura','g',t.g,M.g,'fat'],['Fibras','f',t.f,M.fMin,'fib']];
   document.getElementById('macros').innerHTML = mac.map(([n,k,v,m,col])=>`<div class="macro"><div class="lab"><span>${n}</span><span><b>${nf(v)}</b> / ${k==='f'?M.fMin+'–'+M.fMax:nf(m)} g</span></div><div class="bar"><i style="width:${Math.min(v/m*100,100)}%;background:var(--${col})"></i></div></div>`).join('');
   document.getElementById('kpis').innerHTML = `<div><b>${nf(M.kcal)}</b><span>meta</span></div><div><b>${nf(t.k)}</b><span>comido</span></div><div><b>${nf(Math.max(M.p-t.p,0))} g</b><span>falta de proteína</span></div>`;
@@ -919,10 +979,14 @@ function renderHoje(){
     const rep = !list.length && ont.length && favSig(ont)!==favSig(PLANO[s.id].map(([id,q])=>entry(id,q))) ? `<div class="meal-f" style="justify-content:flex-start;margin-top:-4px"><button class="linkbtn" data-rep="${s.id}" style="text-align:left">↻ Repetir ontem: ${esc(ont.map(e=>e.n.split(',')[0].split(' (')[0]).slice(0,2).join(', ').toLowerCase())}${ont.length>2?'…':''} · ${nf(ot.k)} kcal</button></div>` : '';
     const isFav = list.length && S.favs.some(f=>favSig(f.it)===favSig(list));
     const foot = list.length ? `<div class="meal-f"><button class="linkbtn" data-fav="${s.id}" ${isFav?'disabled':''}>${isFav?'★ Está nas favoritas':'☆ Salvar como favorita'}</button></div>` : '';
-    const hint = list.length ? '' : `<div class="plan-hint"><span class="nm">Plano: ${esc(nomePlano(s.id))} · ${nf(pt.k)} kcal</span><button class="btn sm" data-plan="${s.id}">Comi isso</button></div>`;
-    return `<div class="meal"><div class="meal-h"><div class="t"><h3>${s.n}</h3><span>${hora}${list.length?' · <span class="p">P '+nf(st.p)+'</span> <span class="c">C '+nf(st.c)+'</span> <span class="g">G '+nf(st.g)+'</span>':''}</span></div><div class="row"><span class="k">${list.length?nf(st.k)+' kcal':''}</span><button class="addbtn" data-add="${s.id}" aria-label="Adicionar em ${s.n}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>${list.length?'<ul class="items">'+items+'</ul>':''}${hint}${rep}${foot}</div>`;
+    const hint = '';
+    const sub = list.length ? `<span class="p">P ${nf(st.p)}</span> <span class="c">C ${nf(st.c)}</span> <span class="g">G ${nf(st.g)}</span>` : `${hora} · plano ${nf(pt.k)} kcal`;
+    const dir = list.length ? `<span class="k">${nf(st.k)}<small> kcal</small></span>` : `<button class="btn sm comi" data-plan="${s.id}">Comi isso</button>`;
+    const ab = MEAL_ABERTA.has(s.id);
+    return `<div class="meal${list.length?' tem':''}${ab?' aberta':''}" data-meal="${s.id}"><div class="meal-h"><div class="m-ic" aria-hidden="true">${({cafe:'☕',almoco:'🍽️',lanche:'🍎',jantar:'🥘',ceia:'🌙'})[s.id]||'🍴'}</div><div class="t"${list.length?` role="button" tabindex="0" aria-expanded="${ab}" data-abre="${s.id}"`:''}><h3>${s.n}${list.length?'<i class="chev" aria-hidden="true"></i>':''}</h3><span>${sub}</span></div><div class="row">${dir}<button class="addbtn" data-add="${s.id}" aria-label="Adicionar em ${s.n}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>${list.length?'<div class="m-det"><ul class="items">'+items+'</ul>'+foot+'</div>':''}${hint}${rep}</div>`;
   }).join('');
   ms.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openSheet(b.dataset.add));
+  ms.querySelectorAll('[data-abre]').forEach(b=>b.onclick=()=>{ const id=b.dataset.abre; MEAL_ABERTA.has(id)?MEAL_ABERTA.delete(id):MEAL_ABERTA.add(id); renderHoje(); });
   ms.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{ const dd=day(sel); dd.ref[b.dataset.plan]=PLANO[b.dataset.plan].map(([id,q])=>entry(id,q)); save(sel); toast('Refeição do plano registrada'); render(); });
   ms.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{ const sl=b.dataset.rep; const ont=(peek(addDays(sel,-1))||blank(sel)).ref[sl]||[]; const dd=day(sel); dd.ref[sl]=ont.map(e=>({...e})); save(sel); toast('Refeição de ontem repetida'); render(); });
   ms.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{ const sl=b.dataset.fav; const list=(peek(sel)||blank(sel)).ref[sl]||[]; if(!list.length) return; const n=prompt0(list); S.favs.unshift({n,slot:sl,it:list.map(e=>({...e}))}); S.favs=S.favs.slice(0,30); save(); toast('Salva nas favoritas: '+n); render(); });
@@ -1201,12 +1265,13 @@ function renderPlano(){
 function renderCompras(){ const v=document.getElementById('v-compras'); v.innerHTML=comprasHTML(); bindCompras(v); }
 
 /* ---------- Navegação ---------- */
-function go(v){ view=v; document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.v===v));
+function go(v){ view=v; document.querySelectorAll('.tabs button[data-v]').forEach(b=>b.setAttribute('aria-selected', b.dataset.v===v));
   ['hoje','prog','treino','compras','plano'].forEach(k=>{ const el=document.getElementById('v-'+k); el.hidden = k!==v; if(k===v) el.style.display='flex'; });
   if(v!=='hoje'){ document.getElementById('hdrTitle').textContent={prog:'Evolução',treino:'Treino',compras:'Compras',plano:'Plano'}[v]; document.getElementById('hdrEyebrow').textContent=objTag()+''; }
   try{ localStorage.setItem(LS0+'-tab',v); }catch(e){}
   render(); window.scrollTo(0,0); }
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.querySelectorAll('.tabs button[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.getElementById('fabMais').onclick=()=>{ const c=document.getElementById('chBtn'); if(c) c.click(); else { const h=new Date().getHours(); openSheet(h<10?'cafe':h<14?'almoco':h<18?'lanche':h<21?'jantar':'ceia'); } };
 let tt=null; function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.hidden=false; clearTimeout(tt); tt=setTimeout(()=>el.hidden=true,2200); }
 
 /* ---------- Produtos de mercado (Open Food Facts) ---------- */
