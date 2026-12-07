@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612071416"></script><script>
+<script src="ponte.js?v=1.1.1-202612071423"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -19,59 +19,7 @@
   window.google={script:{run:runner(null,null)}};
   window.nativo=function(msg){ window.ReactNativeWebView.postMessage(JSON.stringify(msg)); };
 })();
-</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
-#chat{position:fixed;inset:0;background:var(--bg);z-index:60;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-#chat[hidden]{display:none}
-.ch-topo{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
-#chCorpo{flex:1;display:flex;flex-direction:column;min-height:0}
-.ch-lista{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.ch-sug{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-/* App do celular: áreas de toque de pelo menos 44 px (Apple) / 48 dp (Android) sem mudar o visual */
-body button.x,body button.navbtn,body button.addbtn,body .stepper.sm button{position:relative}
-body button.x::after,body button.navbtn::after,body button.addbtn::after,body .stepper.sm button::after{content:"";position:absolute;inset:-6px}
-body button.x{width:38px;height:38px}
-body button.addbtn{width:40px;height:40px}
-body button.navbtn{width:38px;height:38px}
-body .stepper.sm button{width:38px;height:38px}
-body .btn.sm{min-height:40px;padding:8px 12px}
-body .seg button{min-height:40px}
-body .chip.pfbtn{min-height:40px}
-body input[type=checkbox]{width:24px;height:24px;flex:none}
-/* verde de "bom resultado" com contraste AA no fundo claro */
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--good:#3B7A0C}}
-:root[data-theme="light"]{--good:#3B7A0C}
-#chBtn{width:40px;height:40px;border-radius:20px;border:0;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;flex:none}
-/* topo: assistente + sequência + perfil numa linha só */
-body .hdr-r{flex-wrap:nowrap;flex:none}
-body .top>div:first-child{min-width:0;flex:1}
-body .top .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body .hdr-r .chip{padding:5px 9px}
-body #chBtn{width:36px;height:36px;border-radius:18px}
-@media (max-width:370px){ body #streakChip{display:none} }
-
-/* conversa estilo WhatsApp */
-#chat{--ch-fundo:#EFEAE2;--ch-eu:#D9FDD3;--ch-ia:#fff;--ch-tx:#111B21}
-@media (prefers-color-scheme:dark){#chat{--ch-fundo:#0B141A;--ch-eu:#005C4B;--ch-ia:#202C33;--ch-tx:#E9EDEF}}
-#chat #chCorpo{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--ch-fundo)}
-.ch-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:22px}
-.ch-lista{background:var(--ch-fundo);gap:4px}
-.ch-msg{max-width:82%;padding:7px 10px 6px;border-radius:10px;white-space:pre-wrap;line-height:1.38;font-size:1rem;color:var(--ch-tx);box-shadow:0 1px .5px rgba(0,0,0,.13);position:relative;word-wrap:break-word}
-.ch-msg.eu{align-self:flex-end;background:var(--ch-eu);border-top-right-radius:2px;margin-top:4px}
-.ch-msg.ia{align-self:flex-start;background:var(--ch-ia);border-top-left-radius:2px;margin-top:4px}
-.ch-h{float:right;font-size:.68rem;opacity:.6;margin:8px 0 -4px 10px}
-.ch-dig{font-style:italic;opacity:.7}
-.ch-acao{align-self:flex-start;max-width:92%;background:var(--ch-ia);color:var(--ch-tx);border-radius:10px;border-top-left-radius:2px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px .5px rgba(0,0,0,.13)}
-.ch-acao select,.ch-acao input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);max-width:100%}
-.ch-acao input{width:84px}
-.ch-it{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:8px;background:var(--surface-2)}
-.ch-it.nao{color:var(--warn)}
-.ch-aviso{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
-.ch-prog{background:var(--surface-2);border-radius:8px;height:8px;overflow:hidden}.ch-prog>div{background:var(--accent);height:8px}
-.ch-barra{display:flex;gap:8px;padding:8px 10px;background:var(--ch-fundo);align-items:flex-end}
-.ch-barra textarea{flex:1;resize:none;font:inherit;font-size:16px;border:0;border-radius:22px;padding:11px 16px;background:var(--ch-ia);color:var(--ch-tx);max-height:120px;box-shadow:0 1px .5px rgba(0,0,0,.13)}
-.ch-env{width:46px;height:46px;min-width:46px;border-radius:50%;border:0;background:#00A884;color:#fff;display:grid;place-items:center;font-size:16px}
-.ch-canc{opacity:.6;font-style:italic}
-</style></head><body>
+</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Diário da Dieta</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications"]}</script>
@@ -347,6 +295,136 @@ td.n,th.n{text-align:right}
 .prev{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.86rem;grid-column:1/-1}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 @media (max-width:360px){.summary{grid-template-columns:1fr;justify-items:center}.macros{width:100%}}
+
+#chat{position:fixed;inset:0;background:var(--bg);z-index:60;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#chat[hidden]{display:none}
+.ch-topo{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+#chCorpo{flex:1;display:flex;flex-direction:column;min-height:0}
+.ch-lista{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ch-sug{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+/* App do celular: áreas de toque de pelo menos 44 px (Apple) / 48 dp (Android) sem mudar o visual */
+body button.x,body button.navbtn,body button.addbtn,body .stepper.sm button{position:relative}
+body button.x::after,body button.navbtn::after,body button.addbtn::after,body .stepper.sm button::after{content:"";position:absolute;inset:-6px}
+body button.x{width:38px;height:38px}
+body button.addbtn{width:40px;height:40px}
+body button.navbtn{width:38px;height:38px}
+body .stepper.sm button{width:38px;height:38px}
+body .btn.sm{min-height:40px;padding:8px 12px}
+body .seg button{min-height:40px}
+body .chip.pfbtn{min-height:40px}
+body input[type=checkbox]{width:24px;height:24px;flex:none}
+/* verde de "bom resultado" com contraste AA no fundo claro */
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--good:#3B7A0C}}
+:root[data-theme="light"]{--good:#3B7A0C}
+#chBtn{width:40px;height:40px;border-radius:20px;border:0;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;flex:none}
+/* topo: assistente + sequência + perfil numa linha só */
+body .hdr-r{flex-wrap:nowrap;flex:none}
+body .top>div:first-child{min-width:0;flex:1}
+body .top .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .hdr-r .chip{padding:5px 9px}
+body #chBtn{width:36px;height:36px;border-radius:18px}
+@media (max-width:370px){ body #streakChip{display:none} }
+
+/* conversa estilo WhatsApp */
+#chat{--ch-fundo:#EFEAE2;--ch-eu:#D9FDD3;--ch-ia:#fff;--ch-tx:#111B21}
+@media (prefers-color-scheme:dark){#chat{--ch-fundo:#0B141A;--ch-eu:#005C4B;--ch-ia:#202C33;--ch-tx:#E9EDEF}}
+#chat #chCorpo{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--ch-fundo)}
+.ch-av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:22px}
+.ch-lista{background:var(--ch-fundo);gap:4px}
+.ch-msg{max-width:82%;padding:7px 10px 6px;border-radius:10px;white-space:pre-wrap;line-height:1.38;font-size:1rem;color:var(--ch-tx);box-shadow:0 1px .5px rgba(0,0,0,.13);position:relative;word-wrap:break-word}
+.ch-msg.eu{align-self:flex-end;background:var(--ch-eu);border-top-right-radius:2px;margin-top:4px}
+.ch-msg.ia{align-self:flex-start;background:var(--ch-ia);border-top-left-radius:2px;margin-top:4px}
+.ch-h{float:right;font-size:.68rem;opacity:.6;margin:8px 0 -4px 10px}
+.ch-dig{font-style:italic;opacity:.7}
+.ch-acao{align-self:flex-start;max-width:92%;background:var(--ch-ia);color:var(--ch-tx);border-radius:10px;border-top-left-radius:2px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px .5px rgba(0,0,0,.13)}
+.ch-acao select,.ch-acao input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);max-width:100%}
+.ch-acao input{width:84px}
+.ch-it{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:8px;background:var(--surface-2)}
+.ch-it.nao{color:var(--warn)}
+.ch-aviso{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.ch-prog{background:var(--surface-2);border-radius:8px;height:8px;overflow:hidden}.ch-prog>div{background:var(--accent);height:8px}
+.ch-barra{display:flex;gap:8px;padding:8px 10px;background:var(--ch-fundo);align-items:flex-end}
+.ch-barra textarea{flex:1;resize:none;font:inherit;font-size:16px;border:0;border-radius:22px;padding:11px 16px;background:var(--ch-ia);color:var(--ch-tx);max-height:120px;box-shadow:0 1px .5px rgba(0,0,0,.13)}
+.ch-env{width:46px;height:46px;min-width:46px;border-radius:50%;border:0;background:#00A884;color:#fff;display:grid;place-items:center;font-size:16px}
+.ch-canc{opacity:.6;font-style:italic}
+
+/* ===== Visual 2 (dez/2026): mais limpo. Entra por último e só muda aparência. =====
+   Ideia: fundo neutro, cartões brancos sem borda com sombra leve, um botão forte por área,
+   títulos de seção em texto normal (sem caixa alta), menos caixas dentro de caixas. */
+:root{
+  --bg:#F4F6F5; --surface:#FFFFFF; --surface-2:#F0F3F2; --ink:#14201F; --muted:#66736F; --line:#E3E8E6;
+  --accent:#003641; --accent-soft:#E3F2EF; --on-accent:#FFFFFF; --brand-2:#00A693; --good:#2F7A1F;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Inter,Arial,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,Arial,sans-serif;
+  --r:20px; --sh:0 1px 2px rgba(16,24,22,.04),0 4px 16px rgba(16,24,22,.05);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C1312; --surface:#151E1D; --surface-2:#1C2726; --ink:#E9F0EE; --muted:#93A29E; --line:#26322F;
+  --accent:#7FD6C8; --accent-soft:#16302D; --on-accent:#062B2E; --sh:none}}
+:root[data-theme="dark"]{--bg:#0C1312; --surface:#151E1D; --surface-2:#1C2726; --ink:#E9F0EE; --muted:#93A29E; --line:#26322F; --accent:#7FD6C8; --accent-soft:#16302D; --on-accent:#062B2E; --sh:none}
+
+body{font-size:16px;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+.app{gap:16px;padding-top:8px}
+h1{font-size:1.75rem;letter-spacing:-.02em;color:var(--ink)}
+h2{font-size:1.12rem;letter-spacing:-.01em}
+
+/* cartões: sem borda, sombra suave */
+.card,.mini,.meal{border:0!important;box-shadow:var(--sh);border-radius:var(--r)}
+.card{padding:18px;gap:14px}
+
+/* rótulos de seção: texto normal, sem caixa alta */
+.eyebrow{text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:700;color:var(--ink)}
+#hdrEyebrow{font-size:.78rem;font-weight:600;color:var(--muted)}
+
+/* topo: menos enfeite */
+.top{padding-top:4px}
+#streakChip{display:none}
+.chip{background:var(--surface);box-shadow:var(--sh);font-weight:600}
+
+/* semana */
+.week button.d{padding:8px 0;border-radius:14px}
+.week button.d.sel{background:var(--accent);color:var(--on-accent)}
+.week button.d.sel b{color:var(--on-accent)}
+.navbtn{background:transparent;color:var(--muted)}
+
+/* resumo do dia: anel + macros, sem a fileira repetida de números */
+#kpis{display:none}
+.ring .big{font-size:2rem;letter-spacing:-.02em}
+.bar{height:6px;background:var(--surface-2)}
+.macro .lab{font-size:.84rem}
+
+/* botões */
+.btn{border-radius:14px;font-weight:600;padding:12px 16px}
+.btn.sm{border-radius:12px;padding:8px 12px}
+.btn.ghost{background:var(--surface-2)}
+.seg{background:var(--surface-2);border-radius:14px}
+.seg button[aria-selected="true"]{box-shadow:var(--sh)}
+
+/* refeições: sugestão do plano em texto simples e botão leve */
+.meal-h{padding:14px 16px}
+.meal-h .t b,.meal-h .t strong{font-size:1rem}
+.addbtn{background:var(--surface-2);color:var(--ink);width:36px;height:36px}
+.plan-hint{border:0;margin:0 16px 14px;padding:0;gap:12px;font-size:.88rem}
+.plan-hint .btn.sm{background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:999px;padding:7px 14px}
+.items{padding:0 16px 8px}
+.items li{border-top:1px solid var(--line)}
+
+/* peso e água */
+.mini{padding:16px}
+.glasses i{border-color:var(--line);border-width:1.5px}
+.glasses i.on{border-color:var(--fat)}
+
+/* barra de abas: translúcida */
+.tabs{background:color-mix(in srgb,var(--surface) 86%,transparent);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-top:1px solid var(--line)}
+.tabs button{font-weight:600}
+.tabs button[aria-selected="true"]{color:var(--accent)}
+
+/* painel que sobe */
+.sheet{border-radius:24px 24px 0 0}
+
+/* links de ação discretos */
+.linkbtn{font-weight:600;color:var(--accent)}
+#hdrEyebrow{text-transform:uppercase;letter-spacing:.05em;font-size:.72rem}
 </style>
 
 <div class="app" id="app">
