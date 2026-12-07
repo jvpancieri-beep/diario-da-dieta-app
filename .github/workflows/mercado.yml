@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '0 6 * * *'
   push:
-    paths: ['ferramentas/baixar-mercado.js', '.github/workflows/mercado.yml']
+    paths: ['ferramentas/baixar-mercado.py', '.github/workflows/mercado.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,12 +15,15 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: node ferramentas/baixar-mercado.js
+      - name: Baixar e filtrar (Brasil)
+        run: |
+          mkdir -p out
+          curl -sSL --retry 3 -A "DiarioDaDieta/1.0 (app pessoal)" https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz \
+            | gunzip | (head -1; grep -F 'en:brazil') | python3 ferramentas/baixar-mercado.py > out/mercado.json
+          ls -la out
       - name: Publicar mercado.json se mudou e tiver produtos suficientes
         run: |
-          n=$(node -e "console.log(require('./out/mercado.json').a.length)")
+          n=$(python3 -c "import json;print(len(json.load(open('out/mercado.json'))['a']))")
           echo "produtos: $n"
           if [ "$n" -lt 2000 ]; then echo "poucos produtos, mantendo a base anterior"; exit 0; fi
           cp out/mercado.json mercado.json
