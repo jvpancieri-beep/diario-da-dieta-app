@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612072308"></script><script>
+<script src="ponte.js?v=1.1.1-202612080008"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -358,6 +358,20 @@ body #chBtn{width:36px;height:36px;border-radius:18px}
 .ch-atal button{border:0;border-radius:999px;padding:7px 12px;background:var(--ch-ia,#fff);color:var(--ch-tx,#111);font-size:.8rem;font-weight:600;white-space:nowrap;box-shadow:0 1px .5px rgba(0,0,0,.13)}
 .ch-chave{display:flex;flex-direction:column;gap:6px}.ch-chave input{padding:8px 10px;border-radius:10px;border:1px solid var(--line,#ddd);font:inherit}
 .ch-sobra{align-self:flex-start;max-width:88%;background:var(--surface,#fff);border-radius:14px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+/* IA da nuvem: tópicos, opções e próximas perguntas */
+.ch-msg .ch-li{display:block;position:relative;padding-left:14px;margin:2px 0}
+.ch-msg .ch-li::before{content:"";position:absolute;left:3px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--accent,#00AE9D)}
+.ch-msg.nv b{font-weight:700}
+.ch-chips{display:flex;gap:6px;overflow-x:auto;padding:6px 10px 2px;scrollbar-width:none}
+.ch-chips::-webkit-scrollbar{display:none}
+.ch-chips .btn{white-space:nowrap;flex:0 0 auto;border-radius:999px}
+.ch-sugm.nv .ch-op{border-left:3px solid var(--accent,#00AE9D);padding-left:10px}
+.ch-on{display:inline-block;width:7px;height:7px;border-radius:50%;background:#25d366;margin-right:5px;vertical-align:1px}
+.ch-memo{display:block;margin-top:6px;font-size:.8rem;color:var(--ch-sub,#667781)}
+.ch-mempn{gap:8px}
+.ch-meml{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ch-meml li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2,#f1f3f4)}
+.ch-meml .x{border:0;background:transparent;color:inherit;font-size:1rem;cursor:pointer;opacity:.6}
 
 /* ===== Visual 2 (dez/2026): mais limpo. Entra por último e só muda aparência. =====
    Ideia: fundo neutro, cartões brancos sem borda com sombra leve, um botão forte por área,
@@ -2594,7 +2608,7 @@ function cvAjuste(txt, a) {
     if (it.nome && !/^(unidades?|un)$/.test(it.nome)) { const w = cvCorrige(cvNorm(it.nome)).split(' ')[0].slice(0, 4); alvo = itens.find(x => norm(cvFood(x.id).n).includes(w)) || alvo; }
     if (alvo) { const f = cvFood(alvo.id); alvo.it = { ...(alvo.it || {}), n: it.n, gramas: it.gramas, nome: alvo.nome }; alvo.q = cvQtd(f, alvo.it); mudou.push(f.n.replace(/\s*\(.*\)$/, '') + ': ' + nf(alvo.q) + (f.u === 'g' ? ' g' : ' un')); }
   }
-  if (slot && slot !== a.slot && pal <= 6) { a.slot = slot; mudou.push('refeição: ' + cvSlotNome(slot)); }
+  if (slot && pal <= 6) { if (slot !== a.slot) a.slot = slot; mudou.push('refeição: ' + cvSlotNome(slot)); }
   return mudou.length ? { mudou } : null;
 }
 
@@ -2784,6 +2798,45 @@ ${refeicoes}
 ${ult.join('\n') || 'sem registros'}
 Check-in da semana: ${rec || 'sem dados'}${alim.length ? '\nTabela TACO (valores de referência):\n' + alim.join('\n') : ''}`;
 }
+// contexto completo para a IA da nuvem: números do dia, refeições com kcal, sobra e um catálogo de alimentos com id
+function chatCatalogo(txt) {
+  const ids = new Set(); const hoje = ymd(new Date()); const d = peek(hoje) || blank(hoje);
+  try { FOODS.forEach(f => ids.add(f.id)); } catch (e) {}
+  SLOTS.forEach(s => { try { planoDe(d, s.id).forEach(([id]) => ids.add(id)); } catch (e) {} try { cvFrequentes(s.id, 6).forEach(x => ids.add(x.id)); } catch (e) {} });
+  try { (S.favs || []).slice(0, 8).forEach(f => (f.it || []).forEach(e => e.id && ids.add(e.id))); } catch (e) {}
+  try { norm(txt).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 4 && !STOP_PT.has(w)).slice(0, 6).forEach(w => searchFoods(w).slice(0, 3).forEach(f => ids.add(f.id))); } catch (e) {}
+  const out = [];
+  ids.forEach(id => { const f = cvFoodX(id); if (!f || out.length >= 55) return; const un = f.u !== 'g'; const r = un ? 1 : 100 / f.b; out.push(`${id}|${f.n.replace(/\s*\(.*\)$/, '').slice(0, 40)}|${un ? 'un' : 'g'}|${Math.round(f.k * r)}/${Math.round(f.p * r)}/${Math.round(f.c * r)}/${Math.round(f.g * r)}`); });
+  return out;
+}
+function chatContextoIA(txt) {
+  const hoje = ymd(new Date()); const M = metasDia(hoje); const d = peek(hoje) || blank(hoje); const t = dayTot(d); const n = new Date();
+  const kc = (l) => Math.round(sum(l).k);
+  const linhas = SLOTS.map(s => { const hora = d.treino && s.ht ? s.ht : s.h; const l = d.ref[s.id] || [];
+    if (l.length) return `- ${s.n} (${s.id}, ${hora}): COMEU ${l.map(e => `${e.n} ${nf(e.q)} ${e.u}`).join(', ')} = ${kc(l)} kcal, P ${Math.round(sum(l).p)} g`;
+    let pl = []; try { pl = planoDe(d, s.id).map(([id, q]) => entry(id, q)); } catch (e) {}
+    return `- ${s.n} (${s.id}, ${hora}): ainda não comeu. Plano${d.ajuste && d.ajuste[s.id] ? ' ajustado hoje' : ''}: ${pl.length ? pl.map(e => `${e.n} ${nf(e.q)} ${e.u}`).join(', ') + ` = ${kc(pl)} kcal, P ${Math.round(sum(pl).p)} g` : 'junto com outra refeição'}`; }).join('\n');
+  const ult = []; for (let i = 1; i <= 7; i++) { const k = addDays(hoje, -i); const x = peek(k); if (x && (hasFood(x) || x.peso)) ult.push(`${k}: ${hasFood(x) ? Math.round(dayTot(x).k) + ' kcal, P ' + Math.round(dayTot(x).p) + ' g' : 'sem comida'}${x.peso ? ', peso ' + nf(x.peso, 1) + ' kg' : ''}${x.treino ? ', treinou' : ''}`); }
+  let rec = ''; try { const r = recommend(S); rec = r.title + '. ' + r.txt; } catch (e) {}
+  let sb = ''; try { const o = sobraDia(hoje); if (o) sb = sobraTexto(o); } catch (e) {}
+  const favs = (S.favs || []).slice(0, 6).map(f => f.n).filter(Boolean);
+  return `Pessoa: ${perfilTxt()}
+Agora: ${n.toLocaleDateString('pt-BR', { weekday: 'long' })}, ${String(n.getHours()).padStart(2, '0')}h${String(n.getMinutes()).padStart(2, '0')}. ${d.treino ? 'Hoje é DIA DE TREINO.' : 'Hoje é dia de descanso.'}
+Metas de hoje: ${M.kcal} kcal, proteína ${M.p} g, carbo ${M.c} g, gordura ${M.g} g, água ${nf((M.agua || 3000) / 1000, 1)} L.
+Já comeu hoje: ${Math.round(t.k)} kcal, P ${Math.round(t.p)} g, C ${Math.round(t.c)} g, G ${Math.round(t.g)} g. Água ${nf((d.agua || 0) / 1000, 1)} L.${d.peso ? ' Peso hoje ' + nf(d.peso, 1) + ' kg.' : ''}
+FALTA hoje: ${Math.round(M.kcal - t.k)} kcal, P ${Math.round(M.p - t.p)} g, C ${Math.round(M.c - t.c)} g, G ${Math.round(M.g - t.g)} g.
+Refeições:
+${linhas}
+${sb ? 'Aviso do app: ' + sb + '\n' : ''}Últimos 7 dias:
+${ult.join('\n') || 'sem registros'}
+Check-in da semana: ${rec || 'sem dados suficientes'}${favs.length ? '\nRefeições favoritas: ' + favs.join('; ') : ''}
+CATÁLOGO — formato id|alimento|g ou un|kcal/P/C/G por 100 g (g) ou por unidade (un). Use só estes ids nas opções:
+${chatCatalogo(txt).join('\n')}`;
+}
+// texto da IA com **negrito** e tópicos "- "
+function chatMD(t) {
+  return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^[-•]\s+(.+)$/gm, '<span class="ch-li">$1</span>').replace(/<\/span>\n(?=<span class="ch-li">)/g, '</span>');
+}
 window.__ia = function (ev) {
   if (ev.tipo === 'estado') { CHAT.estado = ev; }
   else if (ev.tipo === 'progresso') { CHAT.prog = ev.p; const b = document.getElementById('chProg'); if (b) { b.style.width = Math.round(ev.p * 100) + '%'; document.getElementById('chProgT').textContent = Math.round(ev.p * 100) + '% de ' + nf(ev.total / 1e6, 0) + ' MB'; } return; }
@@ -2844,20 +2897,38 @@ function chatChkHTML(m, i) {
   const c = m.chk; const bt = c.aplicar && !c.feito ? `<div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" data-chk="${i}:1">Aplicar ajuste</button><button class="btn ghost sm" data-chk="${i}:0">Manter como está</button></div>` : '';
   return `<div class="ch-msg ia">${esc(c.texto)}${bt}<span class="ch-h">${chatHora(m.t)}</span></div>`;
 }
+// memória do coach: o que a IA anotou sobre a pessoa (ver e apagar)
+function chatMemHTML() {
+  const M = CHAT.mem; if (!M) return '';
+  return `<div class="ch-aviso ch-mempn" id="chMemPainel"><div class="row" style="justify-content:space-between;align-items:center"><b>O que o coach sabe sobre você</b><button class="btn ghost sm" id="chMemFecha">Fechar</button></div>
+    ${M.carregando ? '<span class="small muted">Carregando…</span>' : M.itens.length ? `<span class="small muted">Ele usa isso em todas as conversas. Toque em ✕ para apagar.</span><ul class="ch-meml">${M.itens.map((x, i) => `<li><span>${esc(x.t)}</span><button class="x" data-esq="${i}" aria-label="Apagar">✕</button></li>`).join('')}</ul><button class="btn ghost sm" data-esq="tudo">Apagar tudo</button>` : '<span class="small muted">Ainda nada. Conte coisas como "não gosto de peixe" ou "treino às 19h" que ele anota sozinho.</span>'}</div>`;
+}
+async function chatMemAbre() { CHAT.mem = { carregando: true, itens: [] }; chatRender(); try { CHAT.mem = { itens: await gas('iaMemoria', TOKEN, (prof && prof.id) || '') || [] }; } catch (e) { CHAT.mem = null; chatDiz('Não consegui abrir a memória: ' + msgErr(e)); return; } chatRender(); }
+async function chatMemEsquece(i) { try { CHAT.mem = { itens: await gas('iaEsquecer', TOKEN, (prof && prof.id) || '', i) || [] }; } catch (e) { chatDiz('Não consegui apagar: ' + msgErr(e)); return; } chatRender(); }
+function chatChipsHTML() {
+  if (CHAT.gerando) return ''; let m = null; for (let i = CHAT.msgs.length - 1; i >= 0; i--) { const x = CHAT.msgs[i]; if (x.role === 'user') return ''; if (x.role === 'assistant' && x.nuvem) { m = x; break; } }
+  if (!m || !m.chips || !m.chips.length) return '';
+  return `<div class="ch-chips">${m.chips.map(c => `<button class="btn ghost sm" data-sug="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+}
 function chatSugHTML(m, i) {
-  const g = m.sug; return `<div class="ch-msg ia ch-sugm">${esc(g.texto)}${g.opcoes.map((o, j) => `<div class="ch-op"><b>${j + 1}. ${esc(o.titulo)}</b><span>${esc(o.nomes.join(' · '))}</span><span class="small muted">${nf(o.k)} kcal · ${nf(o.p)} g de proteína</span><button class="btn sm" data-sugop="${i}:${j}">Comer esta</button></div>`).join('')}<span class="ch-h">${chatHora(m.t)}</span></div>`;
+  const g = m.sug; return `<div class="ch-msg ia ch-sugm${g.ia ? ' nv' : ''}">${g.texto ? esc(g.texto) : ''}${g.opcoes.map((o, j) => `<div class="ch-op"><b>${j + 1}. ${esc(o.titulo)}</b><span>${esc(o.nomes.join(' · '))}</span><span class="small muted">${nf(o.k)} kcal · ${nf(o.p)} g de proteína</span><button class="btn sm" data-sugop="${i}:${j}">Comer esta</button></div>`).join('')}<span class="ch-h">${chatHora(m.t)}</span></div>`;
 }
 function chatRender() {
   const box = document.getElementById('chCorpo'); if (!box || !CHAT.aberto) return; const E = CHAT.estado || { baixado: false, modelos: null };
   const sug = ['Comi 2 ovos e 1 pão no café', 'O que como no jantar?', 'Bebi 500 ml de água', 'Quanto falta hoje?', 'Troca o arroz do almoço por batata', 'O que eu comi hoje?'];
   const txtAntigo = (document.getElementById('chTxt') || {}).value || '';
-  box.innerHTML = `${chatBaixarHTML(E)}<div id="chLista" class="ch-lista">${CHAT.msgs.length ? '' : `<div class="ch-msg ia">Oi! Me conta o que você comeu, bebeu ou pesou, que eu registro. Também troco e tiro alimentos e respondo quanto falta. Pode usar o microfone do teclado.${CV_MK.lista.length ? '\n\nConheço ' + nf(CV_MK.lista.length) + ' produtos de mercado com marca (ex.: "comi um iogurte Danone").' : ''}<span class="ch-h">${chatHora()}</span></div><div class="ch-sug">${sug.map(s => `<button class="btn ghost sm" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
-      ${CHAT.msgs.map((m, i) => m.role === 'acao' ? chatAcaoHTML(m, i) : m.role === 'sug' ? chatSugHTML(m, i) : m.role === 'chk' ? chatChkHTML(m, i) : m.role === 'sobra' ? chatSobraMsgHTML(m, i) : `<div class="ch-msg ${m.role === 'user' ? 'eu' : 'ia'}" ${i === CHAT.msgs.length - 1 && m.id ? 'id="chUlt"' : ''}>${esc(m.content || '')}${m.id && !m.content ? '<span class="ch-dig">digitando…</span>' : ''}<span class="ch-h">${chatHora(m.t)}</span></div>`).join('')}</div>
-    ${chatAtalhosHTML()}<div class="ch-barra"><label class="ch-cam" for="chCod" aria-label="Ler código de barras" title="Ler código de barras"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></label><input type="file" id="chCod" accept="image/*" capture="environment" hidden><textarea id="chTxt" rows="1" placeholder="Mensagem" ${CHAT.gerando ? 'disabled' : ''}></textarea>
+  box.innerHTML = `${chatBaixarHTML(E)}${chatMemHTML()}<div id="chLista" class="ch-lista">${CHAT.msgs.length ? '' : `<div class="ch-msg ia">Oi! Me conta o que você comeu, bebeu ou pesou, que eu registro. Também troco e tiro alimentos e respondo quanto falta. Pode usar o microfone do teclado.${CV_MK.lista.length ? '\n\nConheço ' + nf(CV_MK.lista.length) + ' produtos de mercado com marca (ex.: "comi um iogurte Danone").' : ''}<span class="ch-h">${chatHora()}</span></div><div class="ch-sug">${sug.map(s => `<button class="btn ghost sm" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
+      ${CHAT.msgs.map((m, i) => m.role === 'acao' ? chatAcaoHTML(m, i) : m.role === 'sug' ? chatSugHTML(m, i) : m.role === 'chk' ? chatChkHTML(m, i) : m.role === 'sobra' ? chatSobraMsgHTML(m, i) : `<div class="ch-msg ${m.role === 'user' ? 'eu' : 'ia'}${m.nuvem ? ' nv' : ''}" ${i === CHAT.msgs.length - 1 && m.id ? 'id="chUlt"' : ''}>${m.nuvem ? chatMD(m.content || '') : esc(m.content || '')}${m.mem ? `<span class="ch-memo">🧠 Anotei: ${esc(m.mem.join(' '))}</span>` : ''}${m.id && !m.content ? '<span class="ch-dig">digitando…</span>' : ''}<span class="ch-h">${chatHora(m.t)}</span></div>`).join('')}</div>
+    ${chatChipsHTML()}${chatAtalhosHTML()}<div class="ch-barra"><label class="ch-cam" for="chCod" aria-label="Ler código de barras" title="Ler código de barras"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></label><input type="file" id="chCod" accept="image/*" capture="environment" hidden><textarea id="chTxt" rows="1" placeholder="Mensagem" ${CHAT.gerando ? 'disabled' : ''}></textarea>
       ${CHAT.gerando ? '<button class="ch-env" id="chParar" aria-label="Parar">■</button>' : '<button class="ch-env" id="chEnviar" aria-label="Enviar"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button>'}</div>`;
   const ta = box.querySelector('#chTxt'); ta.value = txtAntigo;
   ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; });
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); chatEnviar(ta.value); } });
+  { const lig = !!(CHAT.nuvem && CHAT.nuvem.ligada); let mb = document.getElementById('chMem'); const lp = document.getElementById('chLimpar');
+    if (lig && !mb && lp) { mb = document.createElement('button'); mb.id = 'chMem'; mb.className = 'btn ghost sm'; mb.textContent = 'Memória'; mb.onclick = chatMemAbre; lp.parentNode.insertBefore(mb, lp); }
+    if (mb) mb.hidden = !lig; }
+  { const pm = box.querySelector('#chMemPainel'); if (pm) { pm.querySelectorAll('[data-esq]').forEach(b => b.onclick = () => chatMemEsquece(b.dataset.esq)); const f = pm.querySelector('#chMemFecha'); if (f) f.onclick = () => { CHAT.mem = null; chatRender(); }; } }
+  { const st = document.querySelector('#chat .ch-topo .small'); if (st) st.innerHTML = CHAT.nuvem && CHAT.nuvem.ligada ? '<i class="ch-on"></i>coach com IA · online' : 'registra, troca e responde'; }
   const ck = box.querySelector('#chChaveOk'); if (ck) ck.onclick = async () => {
     const v = (box.querySelector('#chChave') || {}).value || ''; if (!v.trim()) return; ck.disabled = true;
     try { const r = await gas('iaChave', TOKEN, v.trim()); CHAT.nuvem.ligada = !!r.ligada; chatDiz('IA ligada ✅ Agora pode conversar sobre qualquer coisa da dieta. Quando você pedir para registrar ou trocar algo, eu mostro o cartão para confirmar.'); }
@@ -2874,7 +2945,7 @@ function chatRender() {
   box.querySelectorAll('[data-chk]').forEach(x => x.onclick = () => { const [i, sim] = x.dataset.chk.split(':').map(Number); const c = CHAT.msgs[i].chk; c.feito = true; chatDiz(sim ? cvAplicaCheckin(c.aplicar) : 'Ok, metas mantidas. Na próxima semana eu olho de novo.'); });
   box.querySelectorAll('[data-sugop]').forEach(x => x.onclick = () => { const [i, j] = x.dataset.sugop.split(':').map(Number); const g = CHAT.msgs[i].sug; const o = g.opcoes[j];
     CHAT.msgs.forEach(m => { if (m.role === 'acao' && m.acao.estado === 'pendente') m.acao.estado = 'cancelado'; });
-    const a = { tipo: 'acao', dia: g.dia, slot: g.slot, estado: 'pendente', itens: o.itens.map(it => { const f = cvFoodX(it.id); return { texto: f.n, nome: f.n, achou: true, forte: true, id: it.id, q: it.q, alts: [it.id] }; }) };
+    const a = { tipo: 'acao', dia: g.dia, slot: o.slot || g.slot, estado: 'pendente', itens: o.itens.map(it => { const f = cvFoodX(it.id); return { texto: f.n, nome: f.n, achou: true, forte: true, id: it.id, q: it.q, alts: [it.id] }; }) };
     CHAT.msgs.push({ role: 'acao', acao: a, t: Date.now() }); chatGrava(); chatRender(); });
   const en = box.querySelector('#chEnviar'); if (en) en.onclick = () => chatEnviar(ta.value);
   const cod = box.querySelector('#chCod'); if (cod) cod.onchange = () => { const f = cod.files && cod.files[0]; cod.value = ''; if (f) chatCodigo(f); };
@@ -2925,7 +2996,9 @@ function chatEnviar(txt) {
   }
   let ck = null; try { ck = cvCheckin(txt); } catch (e) { ck = null; }
   if (ck) { CHAT.msgs.push({ role: 'chk', chk: ck, t: Date.now() }); chatGrava(); chatRender(); return; }
+  const nuvem = !!(CHAT.nuvem && CHAT.nuvem.ligada);
   let sg = null; try { sg = cvSugere(txt); } catch (e) { sg = null; }
+  if (sg && nuvem) { chatNuvem(txt, () => { if (sg.tipo === 'resposta') chatDiz(sg.texto); else { CHAT.msgs.push({ role: 'sug', sug: sg, t: Date.now() }); chatGrava(); chatRender(); } }); return; }
   if (sg && sg.tipo === 'resposta') { chatDiz(sg.texto); return; }
   if (sg && sg.tipo === 'sugestao') { CHAT.msgs.push({ role: 'sug', sug: sg, t: Date.now() }); chatGrava(); chatRender(); return; }
   let a = null; try { a = cvInterpreta(txt); } catch (e) { a = null; }
@@ -2939,6 +3012,7 @@ function chatEnviar(txt) {
     a.estado = 'pendente'; CHAT.msgs.push({ role: 'acao', acao: a, t: Date.now() }); chatGrava(); chatRender(); return;
   }
   let r = null; try { r = cvPergunta(txt); } catch (e) {}
+  if (r && nuvem && !/^(oi|ola|bom dia|boa tarde|boa noite)\b/.test(norm(txt))) { chatNuvem(txt, () => chatDiz(r)); return; }
   if (r) { chatDiz(r); return; }
   if (CHAT.nuvem && CHAT.nuvem.ligada) { chatNuvem(txt); return; }
   const E = CHAT.estado;
@@ -2949,18 +3023,18 @@ function chatEnviar(txt) {
   window.nativo({ t: 'ia_chat', id, messages: [{ role: 'system', content: chatContexto(txt) }, ...hist] });
 }
 const IA_FALHA = { sem_chave: 'A IA de conversa ainda não foi ligada.', limite: 'A IA atingiu o limite de mensagens de hoje. Registrar comida, água e peso continua funcionando normal.', chave: 'A chave da IA não foi aceita pelo Google. Cole uma chave nova.' };
-async function chatNuvem(txt) {
+async function chatNuvem(txt, reserva) {
   const hist = CHAT.msgs.filter(m => (m.role === 'user' || m.role === 'assistant') && m.content).slice(-10).map(m => ({ r: m.role === 'user' ? 'u' : 'a', t: m.content }));
-  let ctx = ''; try { ctx = chatContexto(txt); const i = ctx.indexOf('Perfil:'); if (i > 0) ctx = 'Pessoa: ' + (prof.nome || '') + '. Agora: ' + new Date().toLocaleString('pt-BR') + '.\n' + ctx.slice(i); } catch (e) {}
+  let ctx = ''; try { ctx = chatContextoIA(txt); } catch (e) { try { ctx = chatContexto(txt); } catch (x) {} }
   const id = 'n' + Date.now();
   CHAT.msgs.push({ role: 'assistant', content: '', id, t: Date.now() }); CHAT.gerando = id; chatRender();
   let r = null, falha = '';
-  try { r = await gas('ia', TOKEN, { msgs: hist, ctx }); } catch (e) { falha = msgErr(e); }
+  try { r = await gas('ia', TOKEN, { msgs: hist, ctx, perfil: (prof && prof.id) || '' }); } catch (e) { falha = msgErr(e); }
   CHAT.gerando = null;
   const m = CHAT.msgs.find(x => x.id === id); if (!m) { chatRender(); return; }
   delete m.id; m.t = Date.now();
   if (r && r.ok) {
-    m.content = r.resposta || 'Certo.';
+    m.content = r.resposta || 'Certo.'; m.nuvem = true; if (r.memorias && r.memorias.length) m.mem = r.memorias.slice(0, 3).map(String);
     let n = 0;
     (r.comandos || []).forEach(c => {
       let a = null; try { a = cvInterpreta(c); } catch (e) {}
@@ -2970,7 +3044,14 @@ async function chatNuvem(txt) {
       if (a.itens && a.itens.length && !a.itens.some(x => x.achou) && !a.agua) return;
       a.estado = 'pendente'; a.daIA = c; CHAT.msgs.push({ role: 'acao', acao: a, t: Date.now() }); n++;
     });
+    const ops = (r.opcoes || []).map(o => { const its = (o.itens || []).map(x => { const f = cvFoodX(String(x.id || '')); const q = +x.quantidade || +x.gramas || 0; if (!f || !(q > 0)) return null; return { id: f.id || x.id, q: f.u === 'g' ? Math.round(q / 5) * 5 : Math.max(0.5, Math.round(q * 2) / 2) }; }).filter(Boolean);
+      if (!its.length) return null; const es = its.map(x => cvEntryX(x.id, x.q)).filter(Boolean); const sm = sum(es);
+      return { titulo: String(o.titulo || 'Opção').slice(0, 60), itens: its, k: sm.k, p: sm.p, nomes: es.map(e => { const nn = e.n.replace(/\s*\(.*\)$/, '').split(',')[0]; return e.u === 'g' ? nn + ' ' + nf(e.q) + ' g' : nf(e.q) + '× ' + nn; }), slot: SLOTS.some(s => s.id === o.refeicao) ? o.refeicao : null }; }).filter(Boolean).slice(0, 3);
+    if (ops.length) CHAT.msgs.push({ role: 'sug', sug: { tipo: 'sugestao', ia: true, dia: ymd(new Date()), slot: ops[0].slot || cvSlotHora(), texto: '', opcoes: ops }, t: Date.now() });
+    m.chips = (r.perguntas || []).map(x => String(x).slice(0, 60)).filter(Boolean).slice(0, 3);
     if ((r.comandos || []).length && !n) m.content += '\n\n(Não consegui montar o registro sozinho. Escreva, por exemplo, "comi 100 g de frango no almoço".)';
+  } else if (reserva) {
+    CHAT.msgs.splice(CHAT.msgs.indexOf(m), 1); chatGrava(); reserva(); return;
   } else {
     m.local = true;
     m.content = r ? (IA_FALHA[r.motivo] || 'A IA não respondeu agora (código ' + (r.cod || '?') + '). Tente de novo daqui a pouco.') : (falha || 'Sem internet agora.');
@@ -3039,4 +3120,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612072308" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612080008" defer></script></body></html>
