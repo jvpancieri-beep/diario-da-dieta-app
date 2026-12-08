@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612082109"></script><script>
+<script src="ponte.js?v=1.1.1-202612082316"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -743,6 +743,23 @@ details.saiba{border-top:0;padding-top:0}
 details.saiba summary{font-size:.82rem;font-weight:600;color:var(--accent);cursor:pointer;list-style:none}
 details.saiba summary::-webkit-details-marker{display:none}
 .meals.plano .pm-coach{margin:8px 0 0;align-self:flex-start;padding:6px 12px;font-size:.82rem}
+/* fotos de evolução */
+.fev{display:flex;flex-direction:column;gap:10px}
+.fev-bts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fev-bts .btn{text-align:center;justify-content:center}
+.fev-cmp figure{gap:6px}
+.fev-cmp img{cursor:zoom-in}
+.fev-sel{font:inherit;font-size:.82rem;font-weight:600;border:0;background:var(--surface-2);border-radius:10px;padding:6px 8px;color:inherit;width:100%}
+.fev-vazio{display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;border:1.5px dashed var(--line);border-radius:12px;padding:12px;text-align:center}
+.fev-dif{text-align:center;padding:6px 0;border-top:1px solid var(--line)}
+.fev-tl{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.fev-th{flex:0 0 84px;border:0;background:none;padding:0;display:flex;flex-direction:column;gap:3px;scroll-snap-align:start;color:inherit}
+.fev-th img{width:84px;height:112px;object-fit:cover;border-radius:10px;background:var(--surface-2)}
+.fev-th span{font-size:.68rem;color:var(--muted);text-align:center}
+.fev-ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+.fev-ov img{max-width:100%;max-height:72vh;border-radius:12px;object-fit:contain}
+.fev-ov-b{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px;color:#fff;font-size:.9rem}
+.fev-ov-b .btn.ghost{background:rgba(255,255,255,.14);color:#fff}
 </style>
 
 <div class="app" id="app">
@@ -2124,8 +2141,58 @@ function medidasHTML(){
     for(const [tipo,nome] of [['frente','De frente'],['lado','De lado']]){ const fs=comFoto(tipo); if(!fs.length) continue; const a=fs[0], b=fs[fs.length-1];
       h+=`<div class="eyebrow">${nome}</div><div class="fotos">${fs.length>1?`<figure><img src="/_blob/${encodeURIComponent(a.fotos[tipo])}" alt="${nome}, ${fmtDia(a.d)}" loading="lazy"><figcaption>${fmtDia(a.d)} (início)</figcaption></figure>`:''}<figure><img src="/_blob/${encodeURIComponent(b.fotos[tipo])}" alt="${nome}, ${fmtDia(b.d)}" loading="lazy"><figcaption>${fmtDia(b.d)}${fs.length>1?' (atual)':''}</figcaption></figure></div>`; }
     h+=`<span class="small muted">Tire sempre no mesmo lugar, com a mesma luz e logo ao acordar. As fotos ficam guardadas neste app, que só você acessa.</span>`;
-  }
+  } else if(window.indexedDB){ h+='</div><div class="card fev" id="fotosBox"><h2>Fotos de evolução</h2><span class="small muted">Carregando…</span>'; }
   return h+'</div>';
+}
+/* ---------- Fotos de evolução no próprio aparelho (app instalado) ---------- */
+// Ficam só neste iPhone (IndexedDB), nunca vão para o servidor: são fotos do corpo de cada pessoa.
+const FOTO_TIPOS=[['frente','Frente'],['lado','Lado'],['costas','Costas']];
+let FOTO_CMP={tipo:'frente',a:null,b:null}, FOTO_URLS=[];
+function fotoDb(){ return new Promise((ok,err)=>{ const r=indexedDB.open('diario-fotos',1); r.onupgradeneeded=()=>r.result.createObjectStore('f'); r.onsuccess=()=>ok(r.result); r.onerror=()=>err(r.error); }); }
+async function fotoOp(modo,fn){ const db=await fotoDb(); return new Promise((ok,err)=>{ const tx=db.transaction('f',modo); const st=tx.objectStore('f'); let out; const r=fn(st); if(r) r.onsuccess=()=>{ out=r.result; }; tx.oncomplete=()=>{ db.close(); ok(out); }; tx.onerror=()=>{ db.close(); err(tx.error); }; }); }
+function fotoPerfil(){ return (prof&&(prof.legacy?'joao':prof.id))||'eu'; }
+async function fotoLista(){ const pre=fotoPerfil()+'|'; const ks=await fotoOp('readonly',st=>st.getAllKeys()); return (ks||[]).filter(k=>String(k).startsWith(pre)).map(k=>{ const [,d,t]=String(k).split('|'); return {k,d,t}; }).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0); }
+function fotoComprime(file){ return new Promise(async(ok,err)=>{ try{ const img=await createImageBitmap(file); const sc=Math.min(1,1400/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc); c.getContext('2d').drawImage(img,0,0,c.width,c.height); c.toBlob(b=>b?ok(b):err(new Error('jpeg')),'image/jpeg',0.82); }catch(e){ err(e); } }); }
+function fotoPeso(d){ for(let k=0;k<=4;k++){ for(const s of k?[-k,k]:[0]){ const x=peek(addDays(d,s)); if(x&&x.peso) return x.peso; } } return null; }
+function fotoCint(d){ const ks=Object.keys(S.medidas||{}).filter(x=>S.medidas[x]&&S.medidas[x].cintura).sort(); let best=null; ks.forEach(x=>{ if(Math.abs(parse(x)-parse(d))<=7*864e5 && (!best||Math.abs(parse(x)-parse(d))<Math.abs(parse(best)-parse(d)))) best=x; }); return best?S.medidas[best].cintura:null; }
+async function fotosRender(v){
+  const box=v.querySelector('#fotosBox'); if(!box) return; FOTO_URLS.forEach(u=>URL.revokeObjectURL(u)); FOTO_URLS=[];
+  let lista=[]; try{ lista=await fotoLista(); }catch(e){ box.innerHTML='<h2>Fotos de evolução</h2><span class="small muted">Este navegador não deixou guardar fotos. Abra pelo app instalado na Tela de Início.</span>'; return; }
+  const url=async k=>{ const b=await fotoOp('readonly',st=>st.get(k)); if(!b) return ''; const u=URL.createObjectURL(b); FOTO_URLS.push(u); return u; };
+  const today=ymd(new Date()); const hojeTem=new Set(lista.filter(x=>x.d===today).map(x=>x.t));
+  let h=`<div class="row between"><h2>Fotos de evolução</h2><span class="small muted">${lista.length?new Set(lista.map(x=>x.d)).size+' dia'+(new Set(lista.map(x=>x.d)).size>1?'s':''):'a cada 2 semanas'}</span></div>
+    <span class="eyebrow">Tirar foto hoje</span><div class="fev-bts">${FOTO_TIPOS.map(([t,n])=>`<label class="btn ${hojeTem.has(t)?'ghost':''} sm" for="fev_${t}">${hojeTem.has(t)?'✓ ':''}${n}</label><input type="file" id="fev_${t}" data-fev="${t}" accept="image/*" hidden>`).join('')}</div>`;
+  if(!lista.length){ h+=`<span class="small muted">Tire as primeiras hoje: de frente, de lado e de costas. Depois, a cada 2 semanas, no mesmo lugar, com a mesma luz e logo ao acordar. Aqui você compara antes e depois lado a lado.</span>`; }
+  else {
+    const tipos=FOTO_TIPOS.filter(([t])=>lista.some(x=>x.t===t)); if(!tipos.some(([t])=>t===FOTO_CMP.tipo)) FOTO_CMP.tipo=tipos[0][0];
+    const dias=lista.filter(x=>x.t===FOTO_CMP.tipo).map(x=>x.d); const a=dias.includes(FOTO_CMP.a)?FOTO_CMP.a:dias[0], b=dias.includes(FOTO_CMP.b)?FOTO_CMP.b:dias[dias.length-1];
+    const sel=(id,val)=>`<select id="${id}" class="fev-sel">${dias.map(d=>`<option value="${d}" ${d===val?'selected':''}>${fmtDia(d)}${d.slice(0,4)!==today.slice(0,4)?' '+d.slice(0,4):''}</option>`).join('')}</select>`;
+    const info=d=>{ const p=fotoPeso(d), c=fotoCint(d); return [p?nf(p,1)+' kg':'', c?nf(c,1)+' cm de cintura':''].filter(Boolean).join(' · ')||'sem peso perto dessa data'; };
+    const ua=await url(fotoPerfil()+'|'+a+'|'+FOTO_CMP.tipo), ub=a===b?'':await url(fotoPerfil()+'|'+b+'|'+FOTO_CMP.tipo);
+    h+=`<div class="seg fev-tipos" style="grid-template-columns:repeat(${tipos.length},1fr)">${tipos.map(([t,n])=>`<button aria-selected="${t===FOTO_CMP.tipo}" data-fevt="${t}">${n}</button>`).join('')}</div>
+      <div class="fotos fev-cmp"><figure><img src="${ua}" alt="Antes, ${fmtDia(a)}" data-fevver="${a}">${sel('fevA',a)}<figcaption>${info(a)}</figcaption></figure>${a===b?`<figure class="fev-vazio"><span class="small muted">Tire outra foto ${FOTO_TIPOS.find(x=>x[0]===FOTO_CMP.tipo)[1].toLowerCase()} daqui a 2 semanas para comparar.</span></figure>`:`<figure><img src="${ub}" alt="Depois, ${fmtDia(b)}" data-fevver="${b}">${sel('fevB',b)}<figcaption>${info(b)}</figcaption></figure>`}</div>`;
+    if(a!==b){ const pa=fotoPeso(a), pb=fotoPeso(b), ca=fotoCint(a), cb=fotoCint(b); const sem=Math.round((parse(b)-parse(a))/(7*864e5)); const parts=[]; if(pa&&pb) parts.push(`<b>${pb-pa>0?'+':''}${nf(pb-pa,1)} kg</b>`); if(ca&&cb) parts.push(`<b>${cb-ca>0?'+':''}${nf(cb-ca,1)} cm</b> de cintura`); h+=`<div class="small fev-dif">${parts.length?parts.join(' · ')+' em ':'Diferença de '}${sem>=1?sem+' semana'+(sem>1?'s':''):Math.round((parse(b)-parse(a))/864e5)+' dias'}</div>`; }
+    const porDia={}; lista.forEach(x=>{ (porDia[x.d]=porDia[x.d]||[]).push(x); });
+    h+=`<div class="eyebrow" style="margin-top:6px">Todas as fotos</div><div class="fev-tl">`;
+    for(const d of Object.keys(porDia).sort().reverse()){ for(const x of porDia[d]) h+=`<button class="fev-th" data-fevk="${esc(x.k)}"><img src="${await url(x.k)}" alt="${FOTO_TIPOS.find(y=>y[0]===x.t)[1]}, ${fmtDia(d)}"><span>${fmtDia(d)} · ${FOTO_TIPOS.find(y=>y[0]===x.t)[1]}</span></button>`; }
+    h+=`</div><span class="small muted">Ficam só neste iPhone, não vão para a internet. Para guardar uma cópia, abra a foto e toque em "Salvar no iPhone".</span>`;
+  }
+  box.innerHTML=h;
+  box.querySelectorAll('[data-fev]').forEach(inp=>inp.onchange=async()=>{ const file=inp.files&&inp.files[0]; inp.value=''; if(!file) return; toast('Guardando a foto…');
+    try{ const blob=await fotoComprime(file); await fotoOp('readwrite',st=>st.put(blob,fotoPerfil()+'|'+today+'|'+inp.dataset.fev)); FOTO_CMP.tipo=inp.dataset.fev; FOTO_CMP.b=today; toast('Foto guardada'); fotosRender(v); }
+    catch(e){ toast('Não consegui guardar essa foto. Tente outra.'); } });
+  box.querySelectorAll('[data-fevt]').forEach(b=>b.onclick=()=>{ FOTO_CMP.tipo=b.dataset.fevt; FOTO_CMP.a=null; FOTO_CMP.b=null; fotosRender(v); });
+  const sa=box.querySelector('#fevA'), sb=box.querySelector('#fevB'); if(sa) sa.onchange=()=>{ FOTO_CMP.a=sa.value; FOTO_CMP.b=sb?sb.value:null; fotosRender(v); }; if(sb) sb.onchange=()=>{ FOTO_CMP.b=sb.value; FOTO_CMP.a=sa?sa.value:null; fotosRender(v); };
+  box.querySelectorAll('[data-fevk]').forEach(b=>b.onclick=()=>fotoAbre(v,b.dataset.fevk));
+}
+window.__fotos={ fotoOp:(...a)=>fotoOp(...a), fotoPerfil:()=>fotoPerfil(), fotoLista:()=>fotoLista() };
+async function fotoAbre(v,k){
+  const blob=await fotoOp('readonly',st=>st.get(k)); if(!blob) return; const u=URL.createObjectURL(blob); const [,d,t]=k.split('|');
+  const ov=document.createElement('div'); ov.className='fev-ov'; ov.innerHTML=`<img src="${u}" alt=""><div class="fev-ov-b"><span>${fmtDia(d)} · ${FOTO_TIPOS.find(y=>y[0]===t)[1]}${fotoPeso(d)?' · '+nf(fotoPeso(d),1)+' kg':''}</span><div class="row" style="gap:8px"><button class="btn sm" data-x="share">Salvar no iPhone</button><button class="btn ghost sm" data-x="del">Apagar</button><button class="btn ghost sm" data-x="fechar">Fechar</button></div></div>`;
+  document.body.appendChild(ov); const fecha=()=>{ ov.remove(); URL.revokeObjectURL(u); };
+  ov.querySelector('[data-x=fechar]').onclick=fecha;
+  ov.querySelector('[data-x=share]').onclick=async()=>{ try{ const f=new File([blob],'evolucao-'+d+'-'+t+'.jpg',{type:'image/jpeg'}); if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f]}); else { const a=document.createElement('a'); a.href=u; a.download=f.name; a.click(); } }catch(e){} };
+  ov.querySelector('[data-x=del]').onclick=async()=>{ const b=ov.querySelector('[data-x=del]'); if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='Toque de novo para apagar'; return; } await fotoOp('readwrite',st=>st.delete(k)); fecha(); toast('Foto apagada'); fotosRender(v); };
 }
 function bindMedidas(v){
   const today=ymd(new Date());
@@ -2134,6 +2201,7 @@ function bindMedidas(v){
     inp.onchange=async()=>{ const file=inp.files&&inp.files[0]; inp.value=''; if(!file) return; toast('Enviando a foto…');
       try{ const blob=await shrink(file); const r=await assetsApi.upload(blob); const m=S.medidas[today]||(S.medidas[today]={data:today}); m.fotos={...(m.fotos||{}),[tipo]:r.id}; saveDoc('medidas',today); toast('Foto salva'); renderProg(); }
       catch(e){ toast(e&&e.code==='too_large'?'Foto grande demais.':'Não consegui salvar a foto agora.'); } }; }
+  if(v.querySelector('#fotosBox')) fotosRender(v);
 }
 
 /* ---------- Ciclo de carboidrato (check-in) ---------- */
@@ -3496,4 +3564,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612082109" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612082316" defer></script></body></html>
