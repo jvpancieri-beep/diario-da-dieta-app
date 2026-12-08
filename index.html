@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612080008"></script><script>
+<script src="ponte.js?v=1.1.1-202612080043"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -600,6 +600,140 @@ table{font-size:.82rem}
 b.ajt{color:var(--accent,#003641);font-weight:700}
 .sobra .chip.on::before{content:"✓";margin-right:2px}
 .sobra .sb-dica{font-size:.8rem;opacity:.75;margin-top:-4px}
+
+/* ===== Visual 4 (João 2026-12-07: "mudança real de layout", mantendo as cores) =====
+   Entra depois de visual.css. Hoje: resumo com número grande + anel de %, macros em anéis,
+   blocos rápidos (água, peso, treino) e refeições em linha do tempo com a próxima aberta. */
+body{-webkit-font-smoothing:antialiased}
+.app{gap:14px}
+.top{align-items:flex-end}
+.top>div:first-child{display:flex;flex-direction:column-reverse;gap:2px}
+#hdrEyebrow{text-transform:capitalize}
+#hdrTitle{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+#streakChip,#perfilNome,#sync{display:none!important}
+.pfbtn{background:transparent!important;box-shadow:none!important;padding:0!important}
+.pfbtn .av{width:36px;height:36px}
+.sec-h{align-items:baseline;margin-top:6px}
+.sec-h h2{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin:0}
+
+/* semana: números simples, dia escolhido em círculo */
+.week{background:transparent!important;box-shadow:none!important;padding:0!important}
+.week button.d{background:transparent!important;border-radius:0;gap:6px;font-size:.7rem;color:var(--muted);padding:2px 0}
+.week button.d b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:.98rem;color:var(--ink);margin:0 auto}
+.week button.d.sel{background:transparent!important;color:var(--accent)}
+.week button.d.sel b{background:var(--accent);color:var(--on-accent)}
+.week button.d.today:not(.sel) b{box-shadow:inset 0 0 0 1.5px var(--accent)}
+
+/* resumo */
+.card.hero{padding:20px 18px 18px!important;gap:18px!important}
+.hx{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hx-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hx-lab{font-size:.82rem;font-weight:600;color:var(--hero-mut)}
+.hx-big{font-family:var(--display);font-size:3rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.hx-big small{font-size:1rem;font-weight:600;letter-spacing:0;color:var(--hero-mut)}
+.hx-sub{font-size:.8rem;color:var(--hero-mut);margin-top:4px}
+.hero .ring{width:96px!important;height:96px!important;flex:none}
+.hero .ring .big{font-size:1.35rem!important}
+.hero .ring .small{font-size:.66rem}
+.hero .macros.mr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:transparent!important;padding:16px 0 0!important;border-radius:0!important;border-top:1px solid rgba(255,255,255,.14);color:var(--hero-ink)}
+.mr-i{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.mr-r{position:relative;width:52px;height:52px}
+.mr-r svg{width:100%;height:100%}
+.mr-r b{position:absolute;inset:0;display:grid;place-items:center;font-size:.9rem;font-weight:700}
+.mr-i span{font-size:.74rem;font-weight:600}
+.mr-i em{font-style:normal;font-size:.68rem;color:var(--hero-mut)}
+
+/* blocos rápidos */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--surface);border-radius:18px;box-shadow:var(--sh);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:112px}
+.tl-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.tl-h span{font-size:.78rem;font-weight:700;color:var(--muted)}
+.tl-h b{font-size:.74rem;font-weight:600;color:var(--ink);white-space:nowrap}
+.tl-bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;display:block}
+.tl-bar i{display:block;height:100%;border-radius:99px;background:var(--fat);border:0;width:0}
+.tl-b{display:flex;gap:6px;margin-top:auto}
+.tbtn{flex:1;border:0;border-radius:10px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:.8rem;font-weight:700;padding:8px 0}
+.tbtn:first-child{flex:0 0 34px}
+.tbtn.on{background:var(--accent);color:var(--on-accent)}
+.tile .weight-in{margin-top:auto}
+.tile .weight-in input{font-size:1.55rem}
+.tile .weight-in small{color:var(--muted);font-size:.78rem}
+.tile .switch{margin-top:auto}
+.tl-s{font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* refeições: linha do tempo */
+.meals{background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;gap:0}
+.meals .meal.tl{display:grid;grid-template-columns:44px 26px 1fr;gap:0 8px;background:transparent!important;border:0!important;box-shadow:none!important}
+.meals .meal+.meal{border-top:0!important}
+.tl-t{font-size:.74rem;font-weight:600;color:var(--muted);text-align:right;padding-top:19px;white-space:nowrap}
+.tl-n{position:relative;display:flex;justify-content:center}
+.tl-n::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:var(--line)}
+.meal.tl:first-of-type .tl-n::before{top:18px}
+.meal.tl:last-child .tl-n::before{bottom:calc(100% - 18px)}
+.tl-dot{position:relative;z-index:1;margin-top:15px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--bg);padding:0;display:grid;place-items:center;cursor:pointer}
+.tl-dot svg{width:14px;height:14px}
+.tl-dot.ok{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tl-dot.off{border-style:dashed;cursor:default}
+.meal.prox .tl-dot{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.tl-c{background:var(--surface);border-radius:18px;box-shadow:var(--sh);margin:6px 0;min-width:0;overflow:hidden}
+.meal.junto .tl-c{background:transparent;box-shadow:none}
+.meals .tl .meal-h{padding:12px 12px 12px 14px;gap:10px}
+.meals .tl .meal-h .t h3{display:flex;align-items:center;gap:6px;font-size:1rem}
+.meals .tl .meal-h .t>span{font-size:.78rem;color:var(--muted)}
+.meals .tl .k{font-size:.95rem;font-weight:700;white-space:nowrap}
+.meals .tl .k.pl{color:var(--muted);font-weight:600}
+.meals .tl .addbtn{width:30px;height:30px}
+.tl-tag{font-style:normal;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--brand-2);background:var(--accent-soft);padding:2px 7px;border-radius:99px}
+.meal.prox .tl-c{box-shadow:0 0 0 1.5px var(--accent),var(--sh)}
+.tl-det{padding:0 14px 14px}
+.tl-pl{list-style:none;margin:0 0 12px;padding:0;border-top:1px solid var(--line)}
+.tl-pl li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+.tl-pl li em{font-style:normal;color:var(--muted);white-space:nowrap}
+.tl-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tl-acts .btn{border-radius:12px;padding:11px 0;font-weight:700;font-size:.88rem}
+.tl-acts .btn.comi{background:var(--accent)!important;color:var(--on-accent)!important}
+.tl-rep{display:block;padding:0 14px 12px;font-size:.78rem;text-align:left}
+.meals .tl .items{padding:0 14px 6px}
+.meals .tl .meal-f{padding:0 14px 10px}
+.meals .sobra{margin-bottom:8px}
+.tile .weight-in input{outline:none;-moz-appearance:textfield;appearance:textfield}
+.tile .weight-in input::-webkit-outer-spin-button,.tile .weight-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.tile .weight-in:focus-within{box-shadow:0 2px 0 var(--accent)}
+.hx-l{align-items:flex-start;text-align:left}
+
+/* ===== Outras abas no mesmo padrão da Hoje ===== */
+/* resumo: o primeiro número em destaque à esquerda, os outros numa linha embaixo */
+.card.hero.hero-s{padding:20px 18px 16px!important;gap:16px!important}
+.hero-s .hstats{grid-template-columns:repeat(3,1fr)!important;row-gap:0}
+.hero-s .hstats.c2{grid-template-columns:1fr!important}
+.hero-s .hstats.c3{grid-template-columns:repeat(2,1fr)!important}
+.hero-s .hstats>.hs:first-child{grid-column:1/-1;align-items:flex-start;text-align:left;gap:2px;padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,.14)}
+.hero-s .hstats>.hs:first-child b{font-size:2.7rem!important;font-weight:800;letter-spacing:-.04em;order:2}
+.hero-s .hstats>.hs:first-child span{order:1;font-size:.82rem;font-weight:600}
+.hero-s .hstats>.hs:first-child em{order:3}
+.hero-s .hstats>.hs:not(:first-child) b{font-size:1.15rem!important}
+.hero-s .hacts{justify-content:flex-start}
+.hero-s .hacts .btn{border-radius:12px;padding:10px 14px;font-weight:700}
+
+/* abas internas: segmento compacto logo abaixo do título */
+.seg.subnav{padding:3px;border-radius:12px;gap:2px}
+.seg.subnav button{padding:7px 0;font-size:.84rem;border-radius:10px}
+
+/* sem emojis nas listas; cada refeição do cardápio é um cartão */
+.m-ic{display:none!important}
+.meals.plano{background:transparent!important;box-shadow:none!important;gap:10px;overflow:visible}
+.meals.plano .meal{background:var(--surface)!important;border-radius:18px!important;box-shadow:var(--sh)!important;border:0!important}
+.meals.plano .meal+.meal{border-top:0!important}
+.meals.plano .pm-it{padding:0 14px 14px!important}
+
+/* títulos de seção maiores, como na Hoje */
+.view>.row.between>.eyebrow,.view>.eyebrow{font-size:1.25rem!important;font-weight:800!important;letter-spacing:-.02em;color:var(--ink)!important}
+.card h2{font-size:1.05rem;font-weight:700;letter-spacing:-.01em}
+
+/* "Saiba mais" discreto */
+details.saiba{border-top:0;padding-top:0}
+details.saiba summary{font-size:.82rem;font-weight:600;color:var(--accent);cursor:pointer;list-style:none}
+details.saiba summary::-webkit-details-marker{display:none}
 </style>
 
 <div class="app" id="app">
@@ -620,13 +754,30 @@ b.ajt{color:var(--accent,#003641);font-weight:700}
     <div class="week" id="week"></div>
 
     <div class="card hero" id="resumo">
-      <div class="summary">
-        <div class="hs" id="hsComeu"></div>
+      <div class="hx">
+        <div class="hx-l"><span class="hx-lab" id="hxLab">Restam</span><div class="hx-big" id="hxBig"></div><div class="hx-sub" id="hxSub"></div></div>
         <div class="ring" id="ring"></div>
-        <div class="hs" id="hsMeta"></div>
       </div>
-      <div class="macros" id="macros"></div>
-      <div class="kpis" id="kpis"></div>
+      <div class="macros mr" id="macros"></div>
+      <div hidden><div class="hs" id="hsComeu"></div><div class="hs" id="hsMeta"></div><div class="kpis" id="kpis"></div></div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile">
+        <div class="tl-h"><span>Água</span><b id="aguaTxt">0 / 3 L</b></div>
+        <div class="tl-bar" id="glasses"></div>
+        <div class="tl-b"><button class="tbtn" id="aguaMenos" aria-label="Tirar um copo">−</button><button class="tbtn on" id="aguaMais" aria-label="Mais 250 ml">+ copo</button></div>
+      </div>
+      <div class="tile">
+        <div class="tl-h"><span>Peso</span></div>
+        <div class="weight-in"><input id="peso" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="—" aria-label="Peso de hoje em kg"><small>kg</small></div>
+        <span class="tl-s" id="pesoHint">em jejum</span>
+      </div>
+      <div class="tile">
+        <div class="tl-h"><span>Treino</span></div>
+        <button class="switch" id="treino" role="switch" aria-checked="false" aria-label="Dia de treino"></button>
+        <span class="tl-s" id="treinoHint">descanso</span>
+      </div>
     </div>
 
     <div class="card fechar" id="fechar" hidden>
@@ -635,7 +786,7 @@ b.ajt{color:var(--accent,#003641);font-weight:700}
       <div class="row wrap" style="gap:8px"><button class="btn sm" id="fecharBtn" type="button">Montar o resto do dia</button><span class="small muted" id="fecharNote"></span></div>
     </div>
 
-    <div class="row between" style="margin-top:4px"><span class="eyebrow">Refeições</span><button class="linkbtn" id="casaHoje" type="button">🏠 Montar com o que tenho em casa</button></div>
+    <div class="row between sec-h"><h2>Refeições</h2><span class="small muted" id="mealsTot"></span><button class="linkbtn" id="casaHoje" type="button" hidden>Montar com o que tenho em casa</button></div>
     <div id="meals" class="meals"></div>
     <form class="card voice" id="vz">
       <div class="row between"><span class="eyebrow">Pedir ao Claude</span><span class="small muted">troca, sobra, foto do prato</span></div>
@@ -649,25 +800,6 @@ b.ajt{color:var(--accent,#003641);font-weight:700}
       <div class="chips" id="vzChips"><button type="button" data-ch="Vou comer fora no jantar, em ">Vou comer fora</button><button type="button" data-ch="Não tenho ">Faltou um alimento</button><button type="button" data-ch="Sobrou ">Sobrou comida</button></div>
       <span class="small muted" id="vzMsg">Sem o microfone do app, use o microfone do teclado do celular.</span>
     </form>
-
-    <div class="eyebrow" style="margin-top:4px">Registro do dia</div>
-    <div class="two">
-      <div class="mini">
-        <span class="eyebrow">Peso em jejum</span>
-        <div class="weight-in"><input id="peso" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="80,0" aria-label="Peso de hoje em kg"><span class="muted">kg</span></div>
-        <span class="small muted" id="pesoHint">Ao acordar, depois do banheiro</span>
-      </div>
-      <div class="mini">
-        <div class="row between"><span class="eyebrow">Água</span><span class="small muted" id="aguaTxt">0 / 3 L</span></div>
-        <div class="glasses" id="glasses"></div>
-        <div class="row" style="gap:6px"><button class="btn ghost sm" id="aguaMenos" aria-label="Tirar um copo">−</button><button class="btn sm" id="aguaMais">+ 250 ml</button></div>
-      </div>
-    </div>
-
-    <div class="mini toggle">
-      <div><b>Dia de treino</b><div class="small muted" id="treinoHint">Lanche vira pré-treino às 17h e jantar vai para 20h30</div></div>
-      <button class="switch" id="treino" role="switch" aria-checked="false" aria-label="Dia de treino"></button>
-    </div>
 
     <div class="sync" id="sync"></div>
   </section>
@@ -1129,41 +1261,54 @@ function renderHoje(){
   document.getElementById('hdrTitle').textContent = sel===today ? 'Hoje' : (sel===addDays(today,-1)?'Ontem':DOW[parse(sel).getDay()]+', '+fmtDia(sel));
   document.getElementById('hdrEyebrow').textContent = (sel===today ? DOW[parse(sel).getDay()]+', '+fmtDia(sel)+' · '+objTag().toLowerCase() : objTag()+'') + (M.pausa?' · pausa na dieta':'') + (M.diaCiclo?' · carbo '+M.diaCiclo:'');
   renderWeek();
-  // anel
-  const rest = M.kcal - t.k, pct = Math.min(t.k/M.kcal,1), R=56, C=2*Math.PI*R, over = rest<0;
-  document.getElementById('ring').innerHTML = `<svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="${R}" fill="none" stroke="var(--ring-track,var(--surface-2))" stroke-width="12"/><circle cx="66" cy="66" r="${R}" fill="none" stroke="${over?'var(--warn)':'var(--ring-on,var(--accent))'}" stroke-width="12" stroke-linecap="${pct>0.005?'round':'butt'}" stroke-dasharray="${C*pct} ${C}"/></svg><div class="center"><span class="big">${nf(Math.abs(rest))}</span><span class="small muted">${over?'kcal acima':'kcal restantes'}</span></div>`;
+  // resumo: número grande à esquerda, anel com a porcentagem, macros em anéis pequenos
+  const rest = M.kcal - t.k, pct = Math.min(t.k/M.kcal,1), R=40, C=2*Math.PI*R, over = rest<0;
+  document.getElementById('ring').innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--ring-track,var(--surface-2))" stroke-width="9"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="${over?'var(--warn)':'var(--ring-on,var(--accent))'}" stroke-width="9" stroke-linecap="${pct>0.005?'round':'butt'}" stroke-dasharray="${C*pct} ${C}"/></svg><div class="center"><span class="big">${Math.round(t.k/M.kcal*100)}%</span><span class="small muted">da meta</span></div>`;
+  document.getElementById('hxLab').textContent = over ? 'Acima da meta' : 'Restam';
+  document.getElementById('hxBig').innerHTML = `${nf(Math.abs(rest))}<small> kcal</small>`;
+  document.getElementById('hxSub').textContent = `${nf(t.k)} de ${nf(M.kcal)} kcal consumidas`;
   const hc=document.getElementById('hsComeu'), hm=document.getElementById('hsMeta');
   if(hc) hc.innerHTML=`<b>${nf(t.k)}</b><span>consumidas</span>`; if(hm) hm.innerHTML=`<b>${nf(M.kcal)}</b><span>meta do dia</span>`;
-  const mac = [['Proteína','p',t.p,M.p,'prot'],['Carboidrato','c',t.c,M.c,'carb'],['Gordura','g',t.g,M.g,'fat'],['Fibras','f',t.f,M.fMin,'fib']];
-  document.getElementById('macros').innerHTML = mac.map(([n,k,v,m,col])=>`<div class="macro"><div class="lab"><span>${n}</span><span><b>${nf(v)}</b> / ${k==='f'?M.fMin+'–'+M.fMax:nf(m)} g</span></div><div class="bar"><i style="width:${Math.min(v/m*100,100)}%;background:var(--${col})"></i></div></div>`).join('');
+  const mac = [['Proteína','p',t.p,M.p,'prot'],['Carbo','c',t.c,M.c,'carb'],['Gordura','g',t.g,M.g,'fat'],['Fibras','f',t.f,M.fMin,'fib']];
+  const r2=17, c2=2*Math.PI*r2;
+  document.getElementById('macros').innerHTML = mac.map(([n,k,v,m,col])=>{ const q=Math.min(v/m,1); return `<div class="mr-i"><div class="mr-r"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r2}" fill="none" stroke="var(--ring-track)" stroke-width="5"/><circle cx="22" cy="22" r="${r2}" fill="none" stroke="var(--${col})" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c2*q} ${c2}" transform="rotate(-90 22 22)"/></svg><b>${nf(v)}</b></div><span>${n}</span><em>${k==='f'?M.fMin+'–'+M.fMax:nf(m)} g</em></div>`; }).join('');
   document.getElementById('kpis').innerHTML = `<div><b>${nf(M.kcal)}</b><span>meta</span></div><div><b>${nf(t.k)}</b><span>comido</span></div><div><b>${nf(Math.max(M.p-t.p,0))} g</b><span>falta de proteína</span></div>`;
   // peso
   const pe=document.getElementById('peso'); if(document.activeElement!==pe) pe.value = d.peso ?? '';
   const ws=weights(); const prev=ws.filter(x=>x.d<sel).pop();
-  document.getElementById('pesoHint').textContent = d.peso&&prev ? (d.peso-prev.w>0?'+':'')+nf(d.peso-prev.w,1)+' kg desde '+fmtDia(prev.d)+' (oscila, vale a média)' : 'Ao acordar, depois do banheiro';
+  document.getElementById('pesoHint').textContent = d.peso&&prev ? (d.peso-prev.w>0?'+':'')+nf(d.peso-prev.w,1)+' kg desde '+fmtDia(prev.d) : 'em jejum';
   // água
   const copos = Math.round(S.metas.agua/250);
-  document.getElementById('glasses').innerHTML = Array.from({length:copos},(_,i)=>`<i class="${i<d.agua/250?'on':''}"></i>`).join('');
+  document.getElementById('glasses').innerHTML = `<i style="width:${Math.min(d.agua/S.metas.agua*100,100)}%"></i>`;
   document.getElementById('aguaTxt').textContent = nf(d.agua/1000,d.agua%1000?2:0)+' / '+nf(S.metas.agua/1000)+' L';
   // treino
   const tr=document.getElementById('treino'); tr.setAttribute('aria-checked', d.treino?'true':'false');
   const w=parse(sel).getDay();
-  document.getElementById('treinoHint').textContent = d.treino ? 'Lanche vira pré-treino às 17h e jantar vai para 20h30' : (w===0||w===6 ? 'Treina hoje? Marque para ajustar os horários' : 'Dia de descanso, horários normais');
+  document.getElementById('treinoHint').textContent = d.treino ? 'horários de treino' : (w===0||w===6 ? 'treina hoje?' : 'dia de descanso');
   // refeições
+  // refeições: linha do tempo; a próxima refeição aparece aberta com o plano e o botão principal
+  const agoraMin = (()=>{ const n=new Date(); return n.getHours()*60+n.getMinutes(); })();
+  const hMin = h=>{ const m=String(h).match(/(\d+)h(\d*)/); return m? +m[1]*60+(+m[2]||0) : 0; };
+  let prox=null;
+  if(sel===today){ const abertos=SLOTS.filter(s=>!(d.ref[s.id]||[]).length && planoDe(d,s.id).length); prox=(abertos.find(s=>hMin(d.treino&&s.ht?s.ht:s.h)>=agoraMin-90)||null); prox=prox&&prox.id; }
+  const nReg=SLOTS.filter(s=>(d.ref[s.id]||[]).length).length;
+  document.getElementById('mealsTot').textContent = nReg ? `${nReg} de ${SLOTS.length} registradas` : '';
+  const curto = e=>e.n.split(',')[0].split(' (')[0];
   const ms=document.getElementById('meals'); ms.innerHTML = SLOTS.map(s=>{
     const list=d.ref[s.id]||[]; const st=sum(list); const hora = d.treino && s.ht ? s.ht : s.h;
     const items = list.map((e,i)=>`<li><span class="nm">${esc(e.n)}<small>${nf(e.q)} ${e.u==='g'?'g':(e.q===1?'unidade':'unidades')} · <span class="p">P ${nf(e.p)}</span> · <span class="c">C ${nf(e.c)}</span> · <span class="g">G ${nf(e.g)}</span></small></span><b class="small">${nf(e.k)}</b><button class="x sw" data-sw="${s.id}:${i}" aria-label="Trocar ${esc(e.n)}" title="Trocar por equivalente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button><button class="x" data-rm="${s.id}:${i}" aria-label="Remover ${esc(e.n)}">✕</button></li>`).join('');
     const plan = planoDe(d,s.id).map(([id,q])=>entry(id,q)); const pt=sum(plan); const ajt = !!(d.ajuste&&d.ajuste[s.id]);
     const ont=(peek(addDays(sel,-1))||blank(sel)).ref[s.id]||[]; const ot=sum(ont);
-    const rep = !list.length && ont.length && favSig(ont)!==favSig(plan) ? `<div class="meal-f" style="justify-content:flex-start;margin-top:-4px"><button class="linkbtn" data-rep="${s.id}" style="text-align:left">↻ Repetir ontem: ${esc(ont.map(e=>e.n.split(',')[0].split(' (')[0]).slice(0,2).join(', ').toLowerCase())}${ont.length>2?'…':''} · ${nf(ot.k)} kcal</button></div>` : '';
+    const rep = !list.length && ont.length && favSig(ont)!==favSig(plan) ? `<button class="linkbtn tl-rep" data-rep="${s.id}">Repetir ontem · ${esc(ont.map(e=>curto(e)).slice(0,2).join(', ').toLowerCase())}${ont.length>2?'…':''} · ${nf(ot.k)} kcal</button>` : '';
     const isFav = list.length && S.favs.some(f=>favSig(f.it)===favSig(list));
     const foot = list.length ? `<div class="meal-f"><button class="linkbtn" data-fav="${s.id}" ${isFav?'disabled':''}>${isFav?'★ Está nas favoritas':'☆ Salvar como favorita'}</button></div>` : '';
-    const hint = '';
-    const sub = (ajt && !plan.length && !list.length) ? `${hora} · junto com outra refeição hoje` : list.length ? `<span class="p">P ${nf(st.p)}</span> <span class="c">C ${nf(st.c)}</span> <span class="g">G ${nf(st.g)}</span>` : `${hora} · ${ajt?'<b class="ajt">ajustado</b> ':'plano '}${nf(pt.k)} kcal`;
     const junto = ajt && !plan.length && !list.length;
-    const dir = junto ? '' : list.length ? `<span class="k">${nf(st.k)}<small> kcal</small></span>` : `<button class="btn sm comi" data-plan="${s.id}">Comi isso</button>`;
-    const ab = MEAL_ABERTA.has(s.id);
-    return `<div class="meal${list.length?' tem':''}${ab?' aberta':''}" data-meal="${s.id}"><div class="meal-h"><div class="m-ic" aria-hidden="true">${({cafe:'☕',almoco:'🍽️',lanche:'🍎',jantar:'🥘',ceia:'🌙'})[s.id]||'🍴'}</div><div class="t"${list.length?` role="button" tabindex="0" aria-expanded="${ab}" data-abre="${s.id}"`:''}><h3>${s.n}${list.length?'<i class="chev" aria-hidden="true"></i>':''}</h3><span>${sub}</span></div><div class="row">${dir}<button class="addbtn" data-add="${s.id}" aria-label="Adicionar em ${s.n}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>${list.length?'<div class="m-det"><ul class="items">'+items+'</ul>'+foot+'</div>':''}${hint}${rep}</div>`;
+    const ab = MEAL_ABERTA.has(s.id), ehProx = s.id===prox;
+    const sub = (s.id===prox && !list.length && !junto) ? (ajt?'<b class="ajt">ajustado</b> · ':'')+'plano de hoje' : junto ? 'junto com outra refeição hoje' : list.length ? `<span class="p">P ${nf(st.p)}</span> <span class="c">C ${nf(st.c)}</span> <span class="g">G ${nf(st.g)}</span>` : (ajt?'<b class="ajt">ajustado</b> · ':'')+esc(plan.map(e=>curto(e)).slice(0,3).join(', ').toLowerCase())+(plan.length>3?'…':'');
+    const kc = list.length ? `<span class="k">${nf(st.k)}<small> kcal</small></span>` : junto ? '' : `<span class="k pl">${nf(pt.k)}<small> kcal</small></span>`;
+    const dot = list.length ? `<span class="tl-dot ok" aria-label="Registrada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>` : junto ? '<span class="tl-dot off"></span>' : `<button class="tl-dot" data-plan="${s.id}" aria-label="Comi o plano do ${esc(s.n.toLowerCase())}"></button>`;
+    const det = ehProx && !list.length && !junto ? `<div class="tl-det"><ul class="tl-pl">${plan.map(e=>`<li><span>${esc(curto(e))}</span><em>${nf(e.q)}${e.u==='g'?' g':'×'}</em></li>`).join('')}</ul><div class="tl-acts"><button class="btn comi" data-plan="${s.id}">Comi isso</button><button class="btn ghost" data-add="${s.id}">Outra coisa</button></div></div>` : '';
+    return `<div class="meal tl${list.length?' tem':''}${ab?' aberta':''}${ehProx?' prox':''}${junto?' junto':''}" data-meal="${s.id}"><div class="tl-t">${hora.split(' · ')[0]}</div><div class="tl-n">${dot}</div><div class="tl-c"><div class="meal-h"><div class="t"${list.length?` role="button" tabindex="0" aria-expanded="${ab}" data-abre="${s.id}"`:''}><h3>${s.n}${ehProx?'<i class="tl-tag">próxima</i>':''}${list.length?'<i class="chev" aria-hidden="true"></i>':''}</h3><span>${sub}</span></div>${kc}${det||junto?'':`<button class="addbtn" data-add="${s.id}" aria-label="Adicionar em ${s.n}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`}</div>${det}${list.length?'<div class="m-det"><ul class="items">'+items+'</ul>'+foot+'</div>':''}${rep}</div></div>`;
   }).join('');
   { let sb=null; try{ sb=sobraDia(sel); }catch(e){} try{ sobraMarca(sel, sb); }catch(e){} if(sb){ ms.insertAdjacentHTML('afterbegin', sobraHTML(sb,'hoje')); bindSobra(ms.querySelector('[data-sobra]'), sel, ()=>render()); } }
   ms.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openSheet(b.dataset.add));
@@ -3120,4 +3265,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612080008" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612080043" defer></script></body></html>
