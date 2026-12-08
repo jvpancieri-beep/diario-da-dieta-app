@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612081831"></script><script>
+<script src="ponte.js?v=1.1.1-202612081931"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -377,6 +377,9 @@ body #chBtn{width:36px;height:36px;border-radius:18px}
 .ch-mud li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.86rem}
 .ch-mud li em{font-style:normal;color:var(--muted);white-space:nowrap}
 .ch-aviso{color:var(--warn,#B45309);font-weight:600}
+.ch-rec{display:flex;flex-direction:column;gap:4px;margin-top:4px;padding:8px 10px;border-radius:12px;background:rgba(0,54,65,.06)}
+.ch-rec .small span{font-weight:600}
+.ch-rec ul li{font-size:.8rem;padding:3px 0}
 
 /* ===== Visual 2 (dez/2026): mais limpo. Entra por último e só muda aparência. =====
    Ideia: fundo neutro, cartões brancos sem borda com sombra leve, um botão forte por área,
@@ -2841,13 +2844,104 @@ function cvMudanca(m) {
   }
   const slot = SLOTS.some(s => s.id === m.refeicao) ? m.refeicao : null; if (!slot) return null;
   const itens = (m.itens || []).map(x => { const f = cvFoodX(String(x.id || '')); const q = +x.quantidade || 0; if (!f || !(q > 0)) return null; return [f.id || x.id, f.u === 'g' ? Math.round(q / 5) * 5 : Math.max(0.5, Math.round(q * 2) / 2)]; }).filter(Boolean);
-  return { tipo, slot, itens, motivo };
+  const mm = { tipo, slot, itens, motivo };
+  if (tipo === 'plano') { const fixos = {}; fixos[slot] = itens; mm.outros = cvRebalPlano(fixos); }
+  return mm;
+}
+// plano: soma do dia de um cardápio (objeto slot → [[id, q]])
+const CV_FIXOS = {}; // refeições do cardápio que a pessoa acabou de mudar (não entram no recálculo das outras)
+function cvSomaPlano(pl) { return sum(SLOTS.flatMap(s => (pl[s.id] || []).map(([id, q]) => cvEntryX(id, q)).filter(Boolean))); }
+function cvQtdRedonda(f, q) { return f.u === 'g' ? Math.max(5, Math.round(q / 5) * 5) : Math.max(0.5, Math.round(q * 2) / 2); }
+// depois de mudar uma ou mais refeições do cardápio, ajusta as OUTRAS para o dia continuar batendo as metas
+// (fontes de proteína pela proteína, de carbo pelo carbo, o resto pelas calorias; cada item entre 60% e 150%)
+function cvRebalPlano(fixos) {
+  const M = S.metas || {}; if (!(M.kcal > 0)) return {};
+  const novo = {}; SLOTS.forEach(s => { novo[s.id] = (fixos[s.id] || PLANO[s.id] || []).map(x => [...x]); });
+  const tot = cvSomaPlano(novo); if (Math.abs(M.kcal - tot.k) < 80) return {};
+  const livres = SLOTS.map(s => s.id).filter(id => !fixos[id] && (novo[id] || []).length); if (!livres.length) return {};
+  const fx = {}; livres.forEach(id => { fx[id] = novo[id]; }); const tf = cvSomaPlano(fx); const tl = { k: tot.k - tf.k, p: tot.p - tf.p, c: tot.c - tf.c };
+  const lim = x => Math.min(1.5, Math.max(0.6, x));
+  const fp = tf.p > 1 ? lim((M.p - tl.p) / tf.p) : 1, fc = tf.c > 1 ? lim((M.c - tl.c) / tf.c) : 1, fk = tf.k > 1 ? lim((M.kcal - tl.k) / tf.k) : 1;
+  const out = {};
+  livres.forEach(id => {
+    const its = novo[id].map(([fid, q]) => { const f = cvFoodX(fid); if (!f || f.u !== 'g' || /salada|alface/i.test(fid + ' ' + f.n)) return [fid, q]; /* unidades (1 Rap10, 1 maçã) ficam inteiras */ const pk = f.p * 4, ck = f.c * 4, gk = f.g * 9; const r = pk >= ck && pk >= gk ? fp : (ck >= gk ? fc : fk); return [fid, cvQtdRedonda(f, q * r)]; });
+    if (JSON.stringify(its) !== JSON.stringify(novo[id])) out[id] = its;
+  });
+  return out;
+}
+// pedidos de mudança no CARDÁPIO BASE, sem IA: "troque a ceia do plano, quero aveia 40 g e whey",
+// "tira o requeijão do plano", "troca o arroz por batata no plano", "adiciona banana no café do plano"
+function cvPlanoPedido(txt) {
+  const t = cvNorm(txt);
+  if (!/\b(plano|cardapio|dieta base|todo dia|todos os dias|de agora em diante|daqui pra frente|a partir de hoje|pra sempre|para sempre)\b/.test(t)) return null;
+  if (/\?\s*$/.test(String(txt)) || /^(o que|oque|qual|quais|como|quanto|quanta|por que|sera|posso|devo|pode me)\b/.test(t)) return null;
+  if (/\b(comi|almocei|jantei|lanchei|tomei|bebi|segui|registr\w*)\b/.test(t)) return null;
+  const vTira = /\b(tira|tire|tirar|remove|remova|remover|exclui|exclua|sem)\b/.test(t);
+  const vAdd = /\b(adiciona|adicione|adicionar|acrescenta|acrescente|inclui|inclua|incluir|coloca mais|bota mais|poe mais|mais um|mais uma)\b/.test(t);
+  const vTroca = /\b(troca|troque|trocar|substitui|substitua|substituir|muda|mude|mudar|altera|altere|quero|agora e|vai ser|sera|coloca|coloque|bota|poe)\b/.test(t);
+  if (!vTira && !vAdd && !vTroca) return null;
+  const slotDito = cvAcharSlot(t) || (/\b(o|meu) cafe\b/.test(t) ? 'cafe' : null); // "muda o café do plano"
+  const nomeCurto = id => { const f = cvFoodX(id); return f ? norm(f.n.replace(/\s*\(.*$/, '').split(',')[0]) : ''; };
+  const chave = id => (nomeCurto(id).split(' ').find(w => w.length >= 3) || '');
+  const casa = (trecho, id) => { const k = chave(id); return k && new RegExp('\\b' + k.slice(0, Math.max(3, Math.min(k.length, 5)))).test(trecho); };
+  const slots = slotDito ? [slotDito] : SLOTS.map(s => s.id);
+  const lista = trecho => { // "aveia 40 g, whey e banana" → [[id, q]], com e sem quantidade
+    trecho = cvLimpaTempo(trecho.replace(/(\d)\s*(g|kg|ml|gr|gramas)\b/g, '$1 $2').replace(/\b(n[oa]s?|d[oa]s?|em|pro|pra|para o|para a)\s+(meu |minha )?(plano|cardapio|dieta)( original| base)?\b/g, ' ').replace(/\b(original|todo dia|todos os dias|de agora em diante|daqui pra frente|a partir de hoje|pra sempre|para sempre|por favor|pfv|pf)\b/g, ' ').replace(/^\s*(por|para|pra|de|o|a|os|as|um|uma)\s+/, '')).trim();
+    for (let k = 0; k < 3; k++) trecho = trecho.replace(/^\s*(quero|que seja|seja|agora e|vai ser|sera|por|para|pra|com|de|o|a|os|as)\s+/, '');
+    if (!trecho) return { itens: [], comNumero: false, nada: true };
+    let a = null; try { a = cvInterpreta('comi ' + trecho); } catch (e) {}
+    const its = (a && a.itens || []).filter(x => x.achou && x.q > 0).map(x => { const f = cvFoodX(x.id); return f ? [x.id, cvQtdRedonda(f, x.q)] : null; }).filter(Boolean);
+    const falta = (a && a.itens || []).filter(x => !x.achou).map(x => x.nome);
+    const fraco = (a && a.itens || []).some(x => !x.achou || !x.forte);
+    return { itens: its, comNumero: /\d/.test(trecho), falta, nada: !its.length || fraco };
+  };
+  const kc = its => sum(its.map(([id, q]) => cvEntryX(id, q)).filter(Boolean)).k;
+  const escalaPara = (its, alvo) => { const k = kc(its); if (!(k > 0) || !(alvo > 0)) return its; const fa = Math.min(2.5, Math.max(0.5, alvo / k)); return its.map(([id, q]) => { const f = cvFoodX(id); return [id, f.u === 'g' ? cvQtdRedonda(f, q * fa) : Math.max(q >= 1 ? 1 : 0.5, cvQtdRedonda(f, q * fa))]; }); };
+  const junta = its => { const o = []; its.forEach(([id, q]) => { const x = o.find(y => y[0] === id); if (x) x[1] += q; else o.push([id, q]); }); return o; };
+  const fixos = {}; let motivo = '';
+  const tc = t.replace(/\b(pra|para) sempre\b/g, m => ' '.repeat(m.length)); // mesmo tamanho: os índices continuam valendo
+  const corte = /\b(?:por|para|pra|quero|agora e|agora vai ser|vai ser|sera|passa a ser)\b/.exec(tc) || /:/.exec(tc);
+  const modo = vAdd ? 'add' : (vTira && !/\b(por|para|pra|agora e|vai ser)\b/.test(t.replace(/\b(pra|para) sempre\b/g, ''))) ? 'tira' : vTroca ? 'troca' : null;
+  if (!modo || /\b(monta\w*|algo|alguma coisa|diferente|tipo|ideia|sugest\w*|opcao|opcoes|variar|varia|mais leve|mais saudavel|saudavel|equivalente|parecido)\b/.test(t)) return null; // "monta o almoço sem frango": a IA monta
+  if (modo === 'tira') {
+    slots.forEach(sl => { const its = (PLANO[sl] || []); const fica = its.filter(([id]) => !casa(t, id)); if (fica.length !== its.length) fixos[sl] = fica.map(x => [...x]); });
+    if (!Object.keys(fixos).length) return null; // "então tira do meu plano": a IA sabe do que se fala pela conversa
+    motivo = 'Tirei do cardápio o que você pediu.';
+  } else if (modo === 'add') {
+    const sl = slotDito; if (!sl) return { tipo: 'resposta', texto: 'Em qual refeição do cardápio eu coloco? Ex.: "adiciona 1 banana no café do plano".' };
+    const m = /\b(?:adiciona|adicione|adicionar|acrescenta|acrescente|inclui|inclua|incluir|coloca mais|bota mais|poe mais|mais)\b(.*)$/.exec(t);
+    const L = lista(m ? m[1] : ''); if (L.nada) return { tipo: 'resposta', texto: 'Não achei esse alimento na tabela. Escreva de outro jeito, por exemplo "adiciona 1 banana no café do plano".' };
+    fixos[sl] = junta((PLANO[sl] || []).map(x => [...x]).concat(L.itens)); motivo = 'Coloquei no cardápio o que você pediu.';
+  } else {
+    // troca: "troca o arroz por batata (no almoço) do plano" ou "troque a ceia do plano, quero aveia e whey"
+    const antes = corte ? t.slice(0, corte.index) : t, depois = corte ? t.slice(corte.index + corte[0].length) : '';
+    if (!corte) return null; // "troca para sempre" sem dizer pelo quê: a IA monta
+    const L = lista(depois); if (L.nada) return null; // não entendi o que entra: deixa a IA tentar
+    const alvoItens = []; slots.forEach(sl => (PLANO[sl] || []).forEach(([id], i) => { if (casa(antes, id)) alvoItens.push([sl, i]); }));
+    if (alvoItens.length) {
+      const porSlot = {}; alvoItens.forEach(([sl, i]) => { (porSlot[sl] = porSlot[sl] || []).push(i); });
+      for (const sl in porSlot) { const its = PLANO[sl]; const tirados = porSlot[sl].map(i => its[i]); const novos = L.comNumero ? L.itens : escalaPara(L.itens, kc(tirados)); fixos[sl] = junta(its.filter((x, i) => !porSlot[sl].includes(i)).map(x => [...x]).concat(novos.map(x => [...x]))); }
+      motivo = 'Troquei no cardápio, mantendo as calorias perto do que eram.';
+    } else if (slotDito) {
+      fixos[slotDito] = L.comNumero ? L.itens : escalaPara(L.itens, kc(PLANO[slotDito] || [])); motivo = L.comNumero ? 'Do jeito que você pediu.' : 'Quantidades ajustadas para ficar com as calorias da refeição antiga.';
+    } else return null;
+  }
+  const sls = Object.keys(fixos); if (!sls.length) return null;
+  const outros = cvRebalPlano(fixos); sls.slice(1).forEach(sl => { outros[sl] = fixos[sl]; });
+  return { tipo: 'acao', dia: ymd(new Date()), mudanca: { tipo: 'plano', slot: sls[0], itens: fixos[sls[0]], motivo, outros, fixos: sls }, daIA: 'local' };
 }
 function cvAplicaMudanca(m, d) {
   const kc = its => Math.round(sum(its.map(([id, q]) => cvEntryX(id, q)).filter(Boolean)).k);
   if (m.tipo === 'hoje') { d.ajuste = d.ajuste || {}; d.ajuste[m.slot] = m.itens.map(x => [...x]); return 'mudei o ' + cvSlotNome(m.slot).toLowerCase() + ' de hoje (' + nf(kc(m.itens)) + ' kcal)'; }
   CV_DESFAZ[CV_DESFAZ.length - 1].cfg = { plano: S.plano ? JSON.parse(JSON.stringify(S.plano)) : null, metas: { ...S.metas } };
-  if (m.tipo === 'plano') { const novo = {}; SLOTS.forEach(s => { novo[s.id] = (PLANO[s.id] || []).map(x => [...x]); }); novo[m.slot] = m.itens.map(x => [...x]); S.plano = novo; save(); try { planoDoPerfil(); } catch (e) {} return 'mudei o cardápio do ' + cvSlotNome(m.slot).toLowerCase() + ' para todos os dias (' + nf(kc(m.itens)) + ' kcal)'; }
+  if (m.tipo === 'plano') {
+    // recalcula na hora de aplicar: se vários cartões forem confirmados juntos, um não desfaz o outro
+    const agora = Date.now(); for (const sl in CV_FIXOS) if (agora - CV_FIXOS[sl] > 120000) delete CV_FIXOS[sl];
+    const fixos = {}; for (const sl in CV_FIXOS) fixos[sl] = (PLANO[sl] || []).map(x => [...x]);
+    (m.fixos || []).forEach(sl => { if (m.outros && m.outros[sl]) fixos[sl] = m.outros[sl].map(x => [...x]); });
+    fixos[m.slot] = m.itens.map(x => [...x]); Object.keys(fixos).forEach(sl => { if (sl === m.slot || (m.fixos || []).includes(sl)) CV_FIXOS[sl] = agora; });
+    m.outros = Object.assign(cvRebalPlano(fixos), ...(m.fixos || []).filter(sl => sl !== m.slot).map(sl => ({ [sl]: fixos[sl] })));
+    const novo = {}; SLOTS.forEach(s => { novo[s.id] = (PLANO[s.id] || []).map(x => [...x]); }); for (const sl in (m.outros || {})) novo[sl] = m.outros[sl].map(x => [...x]); novo[m.slot] = m.itens.map(x => [...x]); S.plano = novo; save(); try { planoDoPerfil(); } catch (e) {} const ou = Object.keys(m.outros || {}).filter(sl => sl !== m.slot); return 'mudei o cardápio ' + (m.slot === 'ceia' ? 'da ' : 'do ') + cvSlotNome(m.slot).toLowerCase() + ' para todos os dias (' + nf(kc(m.itens)) + ' kcal)' + (ou.length ? ' e recalculei ' + ou.map(sl => cvSlotNome(sl).toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' e $1') + '. O plano do dia agora soma ' + nf(Math.round(cvSomaPlano(novo).k)) + ' kcal' : ''); }
   S.metas = { ...S.metas, p: m.p, c: m.c, g: m.g, kcal: m.kcal }; (S.checkins = S.checkins || []).push({ data: ymd(new Date()), acao: 'Metas ajustadas pelo coach', kcal: m.kcal }); save();
   return 'metas novas: ' + nf(m.kcal) + ' kcal, ' + m.p + ' g de proteína, ' + m.c + ' g de carbo e ' + m.g + ' g de gordura';
 }
@@ -2860,7 +2954,7 @@ function cvDesfaz() {
   S.dias[u.dia] = u.antes; save(u.dia); if (u.cfg) { S.plano = u.cfg.plano; S.metas = u.cfg.metas; save(); try { planoDoPerfil(); } catch (e) {} } try { render(); } catch (e) {}
   return 'Pronto, desfiz a última mudança. ' + cvResumoDia(u.dia);
 }
-window.__cv = { cvMudanca, CV_MK, cvCarregaMercado, cvBusca, cvAjuste, cvCorrige, cvInterpreta, cvPergunta, cvFood, cvAplica, cvDesfaz };
+window.__cv = { cvMudanca, cvPlanoPedido, cvRebalPlano, CV_MK, cvCarregaMercado, cvBusca, cvAjuste, cvCorrige, cvInterpreta, cvPergunta, cvFood, cvAplica, cvDesfaz };
 
 try { setTimeout(cvCarregaMercado, 4000); } catch (e) {}
 
@@ -3098,9 +3192,16 @@ function chatMudancaHTML(m, dia) {
   const mot = m.motivo ? `<div class="small muted">${esc(m.motivo)}</div>` : '';
   if (m.tipo === 'metas') { const M = S.metas; return `<div class="ch-mud"><b>Novas metas diárias</b><ul><li><span>Calorias</span><em>${nf(M.kcal)} → ${nf(m.kcal)}</em></li><li><span>Proteína</span><em>${M.p} → ${m.p} g</em></li><li><span>Carbo</span><em>${M.c} → ${m.c} g</em></li><li><span>Gordura</span><em>${M.g} → ${m.g} g</em></li></ul>${mot}</div>`; }
   const antes = m.tipo === 'hoje' ? planoDe(peek(dia) || blank(dia), m.slot) : (PLANO[m.slot] || []);
-  const tit = m.tipo === 'hoje' ? `${cvSlotNome(m.slot)} só de hoje` : `Cardápio do ${cvSlotNome(m.slot).toLowerCase()}, todos os dias`;
+  const tit = m.tipo === 'hoje' ? `${cvSlotNome(m.slot)} só de hoje` : `Cardápio ${m.slot === 'ceia' ? 'da' : 'do'} ${cvSlotNome(m.slot).toLowerCase()}, todos os dias`;
   const ka = kc(antes), kn = kc(m.itens); const dif = ka ? (kn - ka) / ka : 0; const av = Math.abs(dif) > 0.25 ? `<div class="small ch-aviso">${dif < 0 ? 'Fica ' + nf(ka - kn) + ' kcal mais leve' : 'Fica ' + nf(kn - ka) + ' kcal mais pesada'} que antes. Se não era isso, cancele.</div>` : '';
-  return `<div class="ch-mud"><b>${esc(tit)}</b><span class="small muted">${nf(ka)} → ${nf(kn)} kcal</span>${av}${m.itens.length ? `<ul>${lin(m.itens)}</ul>` : '<div class="small">Sem essa refeição.</div>'}${mot}</div>`;
+  let rec = '';
+  if (m.tipo === 'plano') {
+    const ou = Object.keys(m.outros || {}).filter(sl => sl !== m.slot); const fx = m.fixos || [];
+    const novo = {}; SLOTS.forEach(s => { novo[s.id] = m.outros && m.outros[s.id] ? m.outros[s.id] : (s.id === m.slot ? m.itens : (PLANO[s.id] || [])); });
+    const ta = Math.round(sum(SLOTS.flatMap(s => (PLANO[s.id] || []).map(([id, q]) => cvEntryX(id, q)).filter(Boolean))).k), tn = Math.round(sum(SLOTS.flatMap(s => novo[s.id].map(([id, q]) => cvEntryX(id, q)).filter(Boolean))).k);
+    rec = (ou.filter(sl => fx.includes(sl)).length ? `<div class="ch-rec"><b>Também muda</b>${ou.filter(sl => fx.includes(sl)).map(sl => `<div class="small"><span>${esc(cvSlotNome(sl))}</span> ${nf(kc(PLANO[sl] || []))} → ${nf(kc(m.outros[sl]))} kcal</div><ul>${lin(m.outros[sl])}</ul>`).join('')}</div>` : '') + (ou.filter(sl => !fx.includes(sl)).length ? `<div class="ch-rec"><b>Recalculei o resto do plano para bater suas metas</b>${ou.filter(sl => !fx.includes(sl)).map(sl => `<div class="small"><span>${esc(cvSlotNome(sl))}</span> ${nf(kc(PLANO[sl] || []))} → ${nf(kc(m.outros[sl]))} kcal</div><ul>${lin(m.outros[sl])}</ul>`).join('')}</div>` : '') + `<div class="small muted">Plano do dia: ${nf(ta)} → ${nf(tn)} kcal (meta ${nf(S.metas.kcal)})</div>`;
+  }
+  return `<div class="ch-mud"><b>${esc(tit)}</b><span class="small muted">${nf(ka)} → ${nf(kn)} kcal</span>${av}${m.itens.length ? `<ul>${lin(m.itens)}</ul>` : '<div class="small">Sem essa refeição.</div>'}${rec}${mot}</div>`;
 }
 function chatAtalhosHTML() {
   if (CHAT.gerando || chatPendente()) return ''; let fr = []; const sl = cvSlotHora(); try { fr = cvFrequentes(sl, 4); } catch (e) {}
@@ -3227,6 +3328,9 @@ function chatEnviar(txt) {
   }
   let ck = null; try { ck = cvCheckin(txt); } catch (e) { ck = null; }
   if (ck) { CHAT.msgs.push({ role: 'chk', chk: ck, t: Date.now() }); chatGrava(); chatRender(); return; }
+  let pp = null; try { pp = cvPlanoPedido(txt); } catch (e) { pp = null; }
+  if (pp && pp.tipo === 'resposta') { chatDiz(pp.texto); return; }
+  if (pp && pp.tipo === 'acao') { pp.estado = 'pendente'; CHAT.msgs.push({ role: 'acao', acao: pp, t: Date.now() }); chatGrava(); chatRender(); return; }
   const nuvem = !!(CHAT.nuvem && CHAT.nuvem.ligada);
   let sg = null; try { sg = cvSugere(txt); } catch (e) { sg = null; }
   if (sg && nuvem) { chatNuvem(txt, () => { if (sg.tipo === 'resposta') chatDiz(sg.texto); else { CHAT.msgs.push({ role: 'sug', sug: sg, t: Date.now() }); chatGrava(); chatRender(); } }, sg.tipo === 'sugestao' ? sg : null); return; }
@@ -3356,4 +3460,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612081831" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612081931" defer></script></body></html>
