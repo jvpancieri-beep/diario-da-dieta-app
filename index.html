@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612081931"></script><script>
+<script src="ponte.js?v=1.1.1-202612082109"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -742,6 +742,7 @@ body{-webkit-font-smoothing:antialiased}
 details.saiba{border-top:0;padding-top:0}
 details.saiba summary{font-size:.82rem;font-weight:600;color:var(--accent);cursor:pointer;list-style:none}
 details.saiba summary::-webkit-details-marker{display:none}
+.meals.plano .pm-coach{margin:8px 0 0;align-self:flex-start;padding:6px 12px;font-size:.82rem}
 </style>
 
 <div class="app" id="app">
@@ -1000,7 +1001,7 @@ function telaLogin(){ return new Promise(resolve=>{
       ${modo==='entrar'?'<button class="linkbtn" type="button" id="l_esq" style="grid-column:1/-1">Esqueci a senha</button>':''}
       ${modo==='esqueci'||modo==='codigo'?'<button class="btn ghost" type="button" id="l_volta" style="grid-column:1/-1">Voltar</button>':''}
     </form></div>
-    ${modo==='entrar'||modo==='criar'?`<div class="card feats"><div class="feat"><i>🎯</i><div><b>Metas sob medida</b><span>Calorias e macros pelo seu peso, altura, rotina e objetivo</span></div></div><div class="feat"><i>🍽️</i><div><b>Registro em segundos</b><span>Mais de 600 alimentos da tabela TACO e o cardápio pronto</span></div></div><div class="feat"><i>📈</i><div><b>Evolução de verdade</b><span>Média semanal do peso, treinos, medidas e lista de compras</span></div></div></div>`:''}
+    ${modo==='entrar'||modo==='criar'?`<div class="card feats"><div class="feat"><i>🎯</i><div><b>Metas sob medida</b><span>Calorias e macros pelo seu peso, altura, rotina e objetivo</span></div></div><div class="feat"><i>🍽️</i><div><b>Registro em segundos</b><span>Converse com o coach: "comi 2 ovos", "o que como no jantar?". Mais de 2.500 alimentos (TACO e IBGE) e produtos de mercado</span></div></div><div class="feat"><i>📈</i><div><b>Evolução de verdade</b><span>Média semanal do peso, treinos, medidas e lista de compras</span></div></div></div>`:''}
     <div class="safe"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Senha protegida. Seus dados só aparecem para você.</div></div>`;
     el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ emailMem=el.querySelector('#l_email').value; modo=b.dataset.m; draw(); });
     const esq=el.querySelector('#l_esq'); if(esq) esq.onclick=()=>{ emailMem=el.querySelector('#l_email').value; modo='esqueci'; draw(); };
@@ -1585,10 +1586,11 @@ function renderPlano(){
   if(planoSub==='metas'){ v.innerHTML=subnav(subs,planoSub)+metasHero+metasCard+metasHTML()+cicloHTML()+ajustesHTML(); bindSub(v,k=>{planoSub=k;renderPlano();}); bindMetas(v); bindCiclo(v); v.querySelector('#editPerfil').onclick=()=>abrirPerfil('editar'); return; }
   if(planoSub==='lembretes'){ v.innerHTML=subnav(subs,planoSub)+appHTML()+lembretesHTML(); bindSub(v,k=>{planoSub=k;renderPlano();}); bindLembretes(v); bindApp(v); return; }
   v.innerHTML = subnav(subs,planoSub)+heroS([[nf(tot.k),'kcal','meta '+nf(M.kcal)],[nf(tot.p)+'<small> g</small>','proteína'],[nf(tot.c)+'<small> g</small>','carbo'],[nf(tot.g)+'<small> g</small>','gordura']],`<div class="row wrap hacts"><button class="btn sm" id="editCard">Editar cardápio</button><button class="btn sm" id="casaCard">Montar com o que tenho</button></div>`)+`<div class="row between" style="margin-top:2px"><span class="eyebrow">Refeições</span><span class="small muted">${planoValido(S.plano)?'montado por você':'sugerido pelo app'}</span></div><div class="meals plano">
-    ${SLOTS.map(s=>{ const t=sum(PLANO[s.id].map(([id,q])=>entry(id,q))); return `<div class="meal"><div class="meal-h"><div class="m-ic" aria-hidden="true">${SLOT_IC[s.id]||'🍴'}</div><div class="t"><h3>${s.n}</h3><span>${s.h.split(' · ')[0]}${s.ht?' · treino '+s.ht.split(' · ')[0]:''} · ${esc(nomePlano(s.id))}</span></div><span class="k">${nf(t.k)}<small> kcal</small></span></div><div class="pm-it">${PLANO[s.id].map(([id,q])=>{const f=achaAlimento(id); return esc((f.u==='g'?nf(q)+' g de ':nf(q)+'× ')+f.n.toLowerCase());}).join(' · ')||'<span class="muted">vazia</span>'}<br><span class="p">P ${nf(t.p)}</span> · <span class="c">C ${nf(t.c)}</span> · <span class="g">G ${nf(t.g)}</span></div></div>`; }).join('')}</div>
+    ${SLOTS.map(s=>{ const t=sum(PLANO[s.id].map(([id,q])=>entry(id,q))); return `<div class="meal"><div class="meal-h"><div class="m-ic" aria-hidden="true">${SLOT_IC[s.id]||'🍴'}</div><div class="t"><h3>${s.n}</h3><span>${s.h.split(' · ')[0]}${s.ht?' · treino '+s.ht.split(' · ')[0]:''} · ${esc(nomePlano(s.id))}</span></div><span class="k">${nf(t.k)}<small> kcal</small></span></div><div class="pm-it">${PLANO[s.id].map(([id,q])=>{const f=achaAlimento(id); return esc((f.u==='g'?nf(q)+' g de ':nf(q)+'× ')+f.n.toLowerCase());}).join(' · ')||'<span class="muted">vazia</span>'}<br><span class="p">P ${nf(t.p)}</span> · <span class="c">C ${nf(t.c)}</span> · <span class="g">G ${nf(t.g)}</span></div><button class="btn ghost sm pm-coach" data-coach="${s.id}">Mudar conversando</button></div>`; }).join('')}</div>
     <div class="card"><h2>Dicas</h2>${saiba('Trocas que valem igual',`150 g de arroz cozido = 55 g de macarrão cru = 350 g de batata cozida (tabela TACO). Arroz, batata e carnes: pese prontos. Macarrão: pese cru, porque a TACO só tem o valor dele cru.<br><br>Lanche das 15h30: qualquer um da aba “Refeições” marcado como Lanche.<br><br>Para trocar qualquer alimento já registrado, toque no ícone de setas ao lado dele em Hoje. O app mostra quanto de cada alimento da tabela TACO dá a mesma proteína, o mesmo carbo ou as mesmas calorias.`)}${saiba('Dias de treino',`${prof.legacy?'Quinta e sexta depois do trabalho, e sábado ou domingo':'Marcados no perfil: '+diasTxt(prof.diasTreino)+'. Em outro dia, ligue “Dia de treino” em Hoje'}. As metas não mudam; só o horário: lanche pré-treino às 17h e jantar pós-treino às 20h30. Se o jantar ficar tarde, a ceia pode entrar junto com ele.`)}</div>
-    ${prof.legacy?'<a class="btn ghost" style="text-align:center;text-decoration:none" href="#" target="_blank" rel="noopener">Abrir o documento completo da dieta</a>':'<span class="small muted" style="text-align:center">Cardápio base do app, ajustado às suas metas. Para trocar algo, use o botão + e fale com o assistente.</span>'}`;
+    ${prof.legacy?'<a class="btn ghost" style="text-align:center;text-decoration:none" href="#" target="_blank" rel="noopener">Abrir o documento completo da dieta</a>':'<span class="small muted" style="text-align:center">Cardápio base do app, ajustado às suas metas. Para trocar algo, toque em “Mudar conversando” e diga o que quer; o coach recalcula o resto do dia.</span>'}`;
   bindSub(v,k=>{planoSub=k;renderPlano();});
+  v.querySelectorAll('[data-coach]').forEach(b=>b.onclick=()=>{ const sl=b.dataset.coach; const nm=(SLOTS.find(x=>x.id===sl)||{n:sl}).n.toLowerCase(); try{ chatAbrir(); setTimeout(()=>{ const ta=document.getElementById('chTxt'); if(ta){ ta.value='Troque no plano '+(sl==='ceia'?'a ':'o ')+nm+', quero '; ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); } },150); }catch(e){} });
   v.querySelector('#editCard').onclick=()=>abrirEditor();
   v.querySelector('#casaCard').onclick=abrirCasa;
 }
@@ -2492,8 +2494,8 @@ function iniciarAvisos(){ if(avTimer||!(desk&&desk.notification)) return;
 /* Entende: "comi 2 ovos e 1 pão no café", "almocei 150 g de arroz, feijão e frango", "bebi 500 ml de água",
    "pesei 79,5", "hoje treinei", "tira o pão do café", "troca o arroz do almoço por batata", "desfaz", "quanto falta?" */
 const CV_NUM = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, meia: 0.5, meio: 0.5 };
-const CV_UN = '(?:kg|g|gr|grs|gramas?|ml|l|litros?|colher(?:es)?(?: de (?:sopa|cha))?|conchas?|xicaras?|copos?|fatias?|pedacos?|unidades?|un|scoops?|doses?|potes?|latas?|porcao|porcoes|garrafas?|pratos?)';
-const CV_MED = [[/^colher(es)? de cha/, 5], [/^colher/, 25], [/^concha/, 86], [/^xicara/, 160], [/^copo/, 200], [/^fatia/, 25], [/^pedaco/, 60], [/^pote/, 170], [/^lata/, 350], [/^garrafa/, 500], [/^prato/, 350]];
+const CV_UN = '(?:kg|g|gr|grs|gramas?|ml|l|litros?|colher(?:es)?(?: de (?:sopa|cha))?|conchas?|xicaras?|copinhos?|copos?|canecas?|fatias?|pedacinhos?|pedacos?|unidades?|un|scoops?|doses?|potinhos?|potes?|latinhas?|latas?|porcao|porcoes|garrafinhas?|garrafas?|squeezes?|pratos?)';
+const CV_MED = [[/^colher(es)? de cha/, 5], [/^colher/, 25], [/^concha/, 86], [/^xicara/, 160], [/^copinho/, 150], [/^copo/, 200], [/^caneca/, 300], [/^squeeze/, 750], [/^latinha/, 220], [/^garrafinha/, 500], [/^pedacinho/, 30], [/^potinho/, 100], [/^fatia/, 25], [/^pedaco/, 60], [/^pote/, 170], [/^lata/, 350], [/^garrafa/, 500], [/^prato/, 350]];
 const CV_SLOT_RE = [
   ['cafe', /\b(?:no |de |do |pro |para o )?(?:cafe da manha|cafe-da-manha|desjejum)\b|\b(?:no|pro|do) cafe\b|\b(?:de|pela|na|hoje de) manha\b|\bmanha\b/],
   ['almoco', /\b(?:no |de |do |pro )?almoco\b/],
@@ -2512,7 +2514,7 @@ function cvAcharSlot(t) { for (const [id, re] of CV_SLOT_RE) if (re.test(t)) ret
 function cvLimpaTempo(t) { CV_SLOT_RE.forEach(([, re]) => { t = t.replace(new RegExp(re.source, 'g'), ' '); }); return t.replace(/\b(hoje|ontem|agora|agorinha|mais cedo|cedo|de novo|tambem|so)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
 
 // alimentos: busca na base do app (plano, seus alimentos, TACO e IBGE), com nomes curtos que a pessoa usa
-const CV_APELIDO = { salada: 'Alface e tomate', 'salada verde': 'Alface e tomate', 'coca zero': 'Refrigerante de cola diet', 'refrigerante zero': 'Refrigerante de cola diet', 'coca cola zero': 'Refrigerante de cola diet', 'coca light': 'Refrigerante de cola light', 'coca cola': 'Refrigerante de cola tradicional', guarana: 'Refrigerante de guaraná tradicional', 'guarana zero': 'Refrigerante de cola diet', torrada: 'Torrada de qualquer pão', torradas: 'Torrada de qualquer pão', 'frango cremoso': 'Frango cremoso', estrogonofe: 'Strogonoff', 'cafe preto': 'Café', 'frango grelhado': 'Frango, peito, sem pele, grelhado', 'peito de frango grelhado': 'Frango, peito, sem pele, grelhado', 'file de frango': 'Frango, peito, sem pele, grelhado', 'iogurte proteico': 'Iogurte proteico', 'iogurte proteina': 'Iogurte proteico', yopro: 'Iogurte proteico', pao: 'Pão francês', ovos: 'Ovo inteiro cozido', ovo: 'Ovo inteiro cozido', 'ovo frito': 'Ovo, de galinha, inteiro, frito', 'ovos mexidos': 'Ovo, de galinha, inteiro, frito', arroz: 'Arroz branco cozido', feijao: 'Feijão carioca cozido', frango: 'Frango (peito sem pele) cozido', 'carne moida': 'Carne moída (patinho) cozida', batata: 'Batata inglesa cozida', cafe: 'Café, infusão 10%', leite: 'Leite de vaca integral', 'cafe com leite': 'Café com leite', 'pao com ovo': 'Pão francês', whey: 'Whey', banana: 'Banana prata', maca: 'Maçã fuji', 'pao de forma': 'Pão de forma integral', queijo: 'Queijo minas frescal', iogurte: 'Iogurte proteico', aveia: 'Aveia em flocos', rap10: 'Rap10 integral', macarrao: 'Macarrão cru', bife: 'Carne, bovina, miolo de alcatra, sem gordura, grelhado', carne: 'Carne, bovina, miolo de alcatra, sem gordura, grelhado', 'pao de queijo': 'Pão, de queijo, assado', cuscuz: 'Cuscuz, de milho, cozido', hamburguer: 'Hambúrguer, bovino, grelhado', coxinha: 'Coxinha de frango, frita', presunto: 'Presunto, sem capa de gordura', 'ovo cozido': 'Ovo inteiro cozido', refrigerante: 'Refrigerante, tipo cola', coca: 'Refrigerante, tipo cola' };
+const CV_APELIDO = { 'x-salada': 'Cheeseburger', 'x salada': 'Cheeseburger', 'x-burguer': 'Cheeseburger', 'x burguer': 'Cheeseburger', 'x-burger': 'Cheeseburger', 'x-bacon': 'Cheeseburger', 'x bacon': 'Cheeseburger', 'x-egg': 'Cheese egg', 'x egg': 'Cheese egg', 'x-tudo': 'Cheese tudo', 'x tudo': 'Cheese tudo', 'misto quente': 'Misto-quente ou frio', 'misto': 'Misto-quente ou frio', 'cachorro quente': 'Cachorro-quente', 'hot dog': 'Cachorro-quente', salada: 'Alface e tomate', 'salada verde': 'Alface e tomate', 'coca zero': 'Refrigerante de cola diet', 'refrigerante zero': 'Refrigerante de cola diet', 'coca cola zero': 'Refrigerante de cola diet', 'coca light': 'Refrigerante de cola light', 'coca cola': 'Refrigerante de cola tradicional', guarana: 'Refrigerante de guaraná tradicional', 'guarana zero': 'Refrigerante de cola diet', torrada: 'Torrada de qualquer pão', torradas: 'Torrada de qualquer pão', 'frango cremoso': 'Frango cremoso', estrogonofe: 'Strogonoff', 'cafe preto': 'Café', 'frango grelhado': 'Frango, peito, sem pele, grelhado', 'peito de frango grelhado': 'Frango, peito, sem pele, grelhado', 'file de frango': 'Frango, peito, sem pele, grelhado', 'iogurte proteico': 'Iogurte proteico', 'iogurte proteina': 'Iogurte proteico', yopro: 'Iogurte proteico', pao: 'Pão francês', ovos: 'Ovo inteiro cozido', ovo: 'Ovo inteiro cozido', 'ovo frito': 'Ovo, de galinha, inteiro, frito', 'ovos mexidos': 'Ovo, de galinha, inteiro, frito', arroz: 'Arroz branco cozido', feijao: 'Feijão carioca cozido', frango: 'Frango (peito sem pele) cozido', 'carne moida': 'Carne moída (patinho) cozida', batata: 'Batata inglesa cozida', cafe: 'Café, infusão 10%', leite: 'Leite de vaca integral', 'cafe com leite': 'Café com leite', 'pao com ovo': 'Pão francês', whey: 'Whey', banana: 'Banana prata', maca: 'Maçã fuji', 'pao de forma': 'Pão de forma integral', queijo: 'Queijo minas frescal', iogurte: 'Iogurte proteico', aveia: 'Aveia em flocos', rap10: 'Rap10 integral', macarrao: 'Macarrão cru', bife: 'Carne, bovina, miolo de alcatra, sem gordura, grelhado', carne: 'Carne, bovina, miolo de alcatra, sem gordura, grelhado', 'pao de queijo': 'Pão, de queijo, assado', cuscuz: 'Cuscuz, de milho, cozido', hamburguer: 'Hambúrguer, bovino, grelhado', coxinha: 'Coxinha de frango, frita', presunto: 'Presunto, sem capa de gordura', 'ovo cozido': 'Ovo inteiro cozido', refrigerante: 'Refrigerante, tipo cola', coca: 'Refrigerante, tipo cola' };
 // peso de 1 unidade (g) quando a pessoa diz só o número ("2 ovos", "1 bife") e o alimento da tabela é por 100 g
 const CV_PESO_UN = [[/^ovo/, 50], [/^pao de queijo/, 40], [/^pao/, 50], [/^bife|^file/, 120], [/^banana/, 80], [/^maca/, 130], [/^laranja|^tangerina|^mexerica/, 150], [/^pizza/, 110], [/^pastel/, 80], [/^coxinha|^esfiha|^esfirra|^salgado|^kibe|^quibe/, 80], [/^hamburguer/, 120], [/^tapioca/, 80], [/^iogurte/, 170], [/^bolo/, 60], [/^torrada/, 12], [/^manteiga|^margarina|^requeijao/, 10], [/^queijo/, 30], [/^presunto|^peito de peru/, 15], [/^acai/, 300], [/^chocolate/, 25], [/^tapioca/, 80], [/^biscoito|^bolacha/, 7], [/^cuscuz/, 120], [/^refrigerante|^coca|^suco/, 350], [/^cafe|^leite|^cha\b/, 150], [/^sanduiche|^misto/, 150], [/^batata/, 150], [/^coxa|^sobrecoxa/, 100]];
 function cvPesoUn(nome) { const n = cvNorm(nome); const m = CV_PESO_UN.find(([r]) => r.test(n)); return m ? m[1] : null; }
@@ -2608,10 +2610,11 @@ function cvQtd(f, it) {
   if (it.gramas != null) return Math.round(it.gramas);
   const pu = f.taco ? (/^pizza/.test(cvNorm(it.nome)) && it.un && /^fatia/.test(it.un) ? 110 : cvPesoUn(it.nome)) : null;
   const med = it.un ? (CV_MED.find(([r]) => r.test(it.un)) || [])[1] : null;
-  return Math.round((it.n != null ? it.n : 1) * (pu || med || f.d || 100));
+  const lanche = !med && /^(x[- ]?[a-z]+|cheese|hamburg\w*|sanduich\w*|misto quente|bauru|beirute|cachorro quente|hot dog)\b/.test(cvNorm(it.nome)) ? 200 : null; // um sanduíche inteiro, não 100 g
+  return Math.round((it.n != null ? it.n : 1) * (pu || med || lanche || f.d || 100));
 }
 function cvItem(seg) {
-  seg = seg.trim().replace(/^((?:eu|tambem|comi|tomei|bebi|almocei|jantei|lanchei|foi|teve|era|de|do|da|o|a|os|as|marmita de|marmita com|uma marmita de|prato de|um prato de|meu|minha)\s+)+/, '').replace(/^marmita\s+/, '');
+  seg = seg.trim().replace(/^(?:um |o )?(?:prato feito|pf|prato comercial|marmitex)(?: de| com)?\s+/, '').replace(/^((?:eu|tambem|comi|tomei|bebi|almocei|jantei|lanchei|foi|teve|era|de|do|da|o|a|os|as|marmita de|marmita com|uma marmita de|prato de|um prato de|meu|minha)\s+)+/, '').replace(/^marmita\s+/, '');
   if (!seg) return null;
   const re = new RegExp('^(\\d+(?:[.,]\\d+)?|\\d+\\/\\d+|' + Object.keys(CV_NUM).join('|') + ')\\s*(' + CV_UN + ')?\\b\\s*(?:de\\s+)?(.*)$');
   const m = re.exec(seg); let n = null, un = null, nome = seg;
@@ -2619,7 +2622,7 @@ function cvItem(seg) {
   else { const m2 = new RegExp('^(.*?)\\s+(?:de\\s+)?(\\d+(?:[.,]\\d+)?)\\s*(' + CV_UN + ')$').exec(seg); if (m2) { nome = m2[1]; n = cvNumero(m2[2]); un = m2[3]; } }
   let gramas = null;
   if (un) {
-    if (/^(g|gr|grs|gramas?)$/.test(un)) gramas = n; else if (un === 'kg') gramas = n * 1000; else if (un === 'ml') gramas = n; else if (/^(l|litro)/.test(un)) gramas = n * 1000;
+    if (/^(g|gr|grs|gramas?)$/.test(un)) gramas = n; else if (un === 'kg') gramas = n * 1000; else if (un === 'ml') gramas = n; else if (/^(l|litros?)$/.test(un)) gramas = n * 1000;
     else { const md = CV_MED.find(([r]) => r.test(un)); if (md) gramas = (n || 1) * md[1]; }
     if (/^(unidade|un|scoop|dose|porc)/.test(un)) gramas = null;
   }
@@ -2793,10 +2796,25 @@ function cvResumoDia(dia) {
   return `${dia === ymd(new Date()) ? 'Hoje' : 'No dia'}: ${nf(Math.round(t.k))} de ${nf(M.kcal)} kcal (faltam ${nf(f(M.kcal - t.k))}). Proteína ${Math.round(t.p)} de ${M.p} g (faltam ${f(M.p - t.p)} g). Água ${nf((d.agua || 0) / 1000, 1)} de ${nf((M.agua || 3000) / 1000, 1)} L.`;
 }
 // perguntas que dá para responder na hora, sem IA
+function cvPerguntaExata(txt) { // números do dia e metas: resposta exata na hora, mesmo com a IA ligada
+  const t = cvNorm(txt);
+  { const m = /^e (?:de |da |do )?(proteinas?|carbo\w*|gorduras?|agua|fibras?|calorias?|kcal)( hoje)?$/.exec(t) || /\bquant[oa]s? (?:de )?(proteinas?|carbo\w*|gorduras?|agua|fibras?) (?:me )?falta/.exec(t) || /\bfalta quant[oa]s? (?:de )?(proteinas?|carbo\w*|gorduras?|agua|fibras?)/.exec(t) || /\bquant[oa]s? (?:me |ainda )?falta[m]? (?:de )?(proteinas?|carbo\w*|gorduras?|agua|fibras?)/.exec(t);
+    if (m) { const dia = cvDia(t); const d = peek(dia) || blank(dia); const M = metasDia(dia); const tt = dayTot(d); const f = x => Math.max(0, Math.round(x)); const k = m[1];
+      if (/^prot/.test(k)) return `Proteína: ${Math.round(tt.p)} de ${M.p} g hoje, faltam ${f(M.p - tt.p)} g.`;
+      if (/^carb/.test(k)) return `Carboidrato: ${Math.round(tt.c)} de ${M.c} g hoje, faltam ${f(M.c - tt.c)} g.`;
+      if (/^gord/.test(k)) return `Gordura: ${Math.round(tt.g)} de ${M.g} g hoje, faltam ${f(M.g - tt.g)} g.`;
+      if (/^fibr/.test(k)) return `Fibras: ${Math.round(tt.f || 0)} g hoje. A meta é de ${M.fMin} a ${M.fMax} g.`;
+      if (/^agua/.test(k)) return `Água: ${nf((d.agua || 0) / 1000, 1)} de ${nf((M.agua || 0) / 1000, 1)} L hoje, faltam ${nf(Math.max(0, (M.agua || 0) - (d.agua || 0)) / 1000, 1)} L.`;
+      return cvResumoDia(dia); } }
+  if (/\bquant[oa]s? (calorias|kcal|proteinas?) (eu )?(ja )?(comi|consumi|ingeri|registrei)\b/.test(t)) return cvResumoDia(cvDia(t));
+  if (/\bquant[oa]s? (calorias|kcal|proteinas?|carbo\w*|gorduras?|agua) (eu )?(devo|tenho que|preciso|posso) (comer|consumir|ingerir|beber|tomar)|\b(qual|quais) (e |sao )?(a |as )?minhas? metas?\b/.test(t)) { const M = metasDia(cvDia(t)); return `Suas metas por dia: ${nf(M.kcal)} kcal, ${M.p} g de proteína, ${M.c} g de carbo, ${M.g} g de gordura e ${nf((M.agua || 0) / 1000, 1)} L de água. Dá para mudar em Plano > Metas, ou me pedir aqui.`; }
+  return null;
+}
 function cvPergunta(txt) {
   const t = cvNorm(txt);
   if (/^(oi|ola|opa|e ai|eai|bom dia|boa tarde|boa noite|hey|salve)\b/.test(t) && t.split(' ').length <= 4) return 'Oi! Me conta o que você comeu, bebeu ou pesou, que eu registro. Ex.: "comi 2 ovos no café". Também respondo "quanto falta hoje?".';
   if (/^(obrigad[oa]|valeu|vlw|brigad[oa]|show|top|massa|otimo|legal|perfeito)\b/.test(t) && t.split(' ').length <= 4) return 'De nada! 💪';
+  { const r = cvPerguntaExata(txt); if (r) return r; }
   if (/\bquant[oa]s?\b.*\bfalta|\bfalta\b.*\bquant|\b(quanto|quanta|quantas|quantos) (falta|me falta|ainda)|\bfalta quanto\b|\bcomo (estou|to|ta|esta) (hoje|o dia)\b|\bresumo (de hoje|do dia)\b/.test(t)) return cvResumoDia(cvDia(t));
   if (/\b(o que|oque) (eu )?(comi|registrei)\b/.test(t)) {
     const dia = cvDia(t); const d = peek(dia) || blank(dia);
@@ -2804,6 +2822,23 @@ function cvPergunta(txt) {
     return l.length ? l.join('\n') + '\n\n' + cvResumoDia(dia) : 'Ainda não tem nada registrado nesse dia.';
   }
   return null;
+}
+
+// "quantas calorias tem uma banana?", "quanto de proteína tem 100 g de frango?", "pão francês tem quantas calorias?"
+function cvInfoAlimento(txt) {
+  const t = cvNorm(txt).replace(/[?.!]/g, '').trim();
+  const Q = '(?:quant[oa]s? (?:calorias?|kcal|proteinas?|carbo\\w*|gorduras?|fibras?|macros?)|quanto de (?:proteinas?|carbo\\w*|gorduras?|calorias?|fibras?)|valor(?:es)? nutriciona\\w*|tabela nutricional|informac\\w* nutriciona\\w*|macros)';
+  let m = new RegExp('^(?:e )?' + Q + '(?: (?:tem|ha|possui|vem|da|de|do|em|no|na|num|numa))+ (.+)$').exec(t) || new RegExp('^(?:e )?(?:o |a |um |uma )?(.+?) (?:tem|da|possui) ' + Q + '$').exec(t);
+  if (!m) return null;
+  let frase = m[1].replace(/^(?:um|uma|o|a|os|as)\s+/, (x) => x).trim(); if (!frase || frase.split(' ').length > 7) return null;
+  const it = cvItem(frase); if (!it || !it.nome) return null;
+  const its = cvQuebra(it); if (its.length !== 1 || !its[0].achou || !its[0].forte) return null; // nome que não achei inteiro ("big mac"): a IA responde
+  const linhas = its.map(x => { const e = cvEntryX(x.id, x.q); if (!e) return null; const f = cvFoodX(x.id); const nn = e.n.replace(/\s*\(.*\)$/, '');
+    const fonte = f && f.taco ? ' (TACO)' : /^i\d/.test(x.id) ? ' (IBGE)' : /^off/.test(x.id) ? ' (rótulo)' : '';
+    return `**${e.u === 'g' ? nf(e.q) + ' g de ' + nn : nf(e.q) + '× ' + nn}**: ${nf(e.k)} kcal · ${nf(Math.round(e.p))} g de proteína · ${nf(Math.round(e.c))} g de carbo · ${nf(Math.round(e.g))} g de gordura${fonte}.`; }).filter(Boolean);
+  if (!linhas.length) return null;
+  const e0 = cvEntryX(its[0].id, its[0].q); const n0 = e0.n.replace(/\s*\(.*\)$/, '').split(',')[0].toLowerCase();
+  return linhas.join('\n') + `\n\nSe comeu, é só dizer "comi ${e0.u === 'g' ? nf(e0.q) + ' g de ' + n0 : nf(e0.q) + ' ' + n0}".`;
 }
 
 // aplica a ação (guarda uma cópia do dia para "desfazer")
@@ -2954,7 +2989,7 @@ function cvDesfaz() {
   S.dias[u.dia] = u.antes; save(u.dia); if (u.cfg) { S.plano = u.cfg.plano; S.metas = u.cfg.metas; save(); try { planoDoPerfil(); } catch (e) {} } try { render(); } catch (e) {}
   return 'Pronto, desfiz a última mudança. ' + cvResumoDia(u.dia);
 }
-window.__cv = { cvMudanca, cvPlanoPedido, cvRebalPlano, CV_MK, cvCarregaMercado, cvBusca, cvAjuste, cvCorrige, cvInterpreta, cvPergunta, cvFood, cvAplica, cvDesfaz };
+window.__cv = { cvInfoAlimento, cvMudanca, cvPlanoPedido, cvRebalPlano, CV_MK, cvCarregaMercado, cvBusca, cvAjuste, cvCorrige, cvInterpreta, cvPergunta, cvFood, cvAplica, cvDesfaz };
 
 try { setTimeout(cvCarregaMercado, 4000); } catch (e) {}
 
@@ -3328,6 +3363,7 @@ function chatEnviar(txt) {
   }
   let ck = null; try { ck = cvCheckin(txt); } catch (e) { ck = null; }
   if (ck) { CHAT.msgs.push({ role: 'chk', chk: ck, t: Date.now() }); chatGrava(); chatRender(); return; }
+  { let inf = null; try { inf = cvInfoAlimento(txt) || cvPerguntaExata(txt); } catch (e) {} if (inf) { CHAT.msgs.push({ role: 'assistant', content: inf, t: Date.now(), local: true, nuvem: true }); chatGrava(); chatRender(); return; } } // valores da tabela: resposta na hora, sem IA
   let pp = null; try { pp = cvPlanoPedido(txt); } catch (e) { pp = null; }
   if (pp && pp.tipo === 'resposta') { chatDiz(pp.texto); return; }
   if (pp && pp.tipo === 'acao') { pp.estado = 'pendente'; CHAT.msgs.push({ role: 'acao', acao: pp, t: Date.now() }); chatGrava(); chatRender(); return; }
@@ -3460,4 +3496,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612081931" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612082109" defer></script></body></html>
