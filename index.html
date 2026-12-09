@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612090249"></script><script>
+<script src="ponte.js?v=1.1.1-202612091222"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -763,6 +763,16 @@ details.saiba summary::-webkit-details-marker{display:none}
 .fev-ov img{max-width:100%;max-height:72vh;border-radius:12px;object-fit:contain}
 .fev-ov-b{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px;color:#fff;font-size:.9rem}
 .fev-ov-b .btn.ghost{background:rgba(255,255,255,.14);color:#fff}
+.tl-ja{display:block}
+.jcl{list-style:none;margin:0;padding:0}
+.jcl li{display:flex;flex-direction:column;gap:6px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.jc-t{display:flex;justify-content:space-between;gap:10px}
+.jc-t span{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:.9rem}
+.jc-t small{font-weight:400;color:var(--muted);font-size:.76rem}
+.jc-b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.jc-b i{font-style:normal;font-size:.74rem;font-weight:700;padding:3px 8px;border-radius:999px;margin-right:auto}
+.jc-ok{background:rgba(0,174,157,.14);color:#00806f}
+.jc-dif{background:var(--surface-2);color:var(--muted)}
 </style>
 
 <div class="app" id="app">
@@ -1329,6 +1339,7 @@ function renderHoje(){
     const plan = planoDe(d,s.id).map(([id,q])=>entry(id,q)); const pt=sum(plan); const ajt = !!(d.ajuste&&d.ajuste[s.id]);
     const ont=(peek(addDays(sel,-1))||blank(sel)).ref[s.id]||[]; const ot=sum(ont);
     const rep = !list.length && ont.length && favSig(ont)!==favSig(plan) ? `<button class="linkbtn tl-rep" data-rep="${s.id}">Repetir ontem · ${esc(ont.map(e=>curto(e)).slice(0,2).join(', ').toLowerCase())}${ont.length>2?'…':''} · ${nf(ot.k)} kcal</button>` : '';
+    const jc = !list.length ? jaComi(s.id, sel) : []; const jaBtn = jc.length ? `<button class="linkbtn tl-rep tl-ja" data-jacomi="${s.id}">Já comi antes · ${jc.length} opç${jc.length>1?'ões':'ão'}${jc.filter(x=>x.cabe).length?', '+jc.filter(x=>x.cabe).length+' cabe'+(jc.filter(x=>x.cabe).length>1?'m':'')+' no plano':''}</button>` : '';
     const isFav = list.length && S.favs.some(f=>favSig(f.it)===favSig(list));
     const foot = list.length ? `<div class="meal-f"><button class="linkbtn" data-fav="${s.id}" ${isFav?'disabled':''}>${isFav?'★ Está nas favoritas':'☆ Salvar como favorita'}</button></div>` : '';
     const junto = ajt && !plan.length && !list.length;
@@ -1337,12 +1348,13 @@ function renderHoje(){
     const kc = list.length ? `<span class="k">${nf(st.k)}<small> kcal</small></span>` : junto ? '' : `<span class="k pl">${nf(pt.k)}<small> kcal</small></span>`;
     const dot = list.length ? `<span class="tl-dot ok" aria-label="Registrada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>` : junto ? '<span class="tl-dot off"></span>' : `<button class="tl-dot" data-plan="${s.id}" aria-label="Comi o plano do ${esc(s.n.toLowerCase())}"></button>`;
     const det = ehProx && !list.length && !junto ? `<div class="tl-det"><ul class="tl-pl">${plan.map(e=>`<li><span>${esc(curto(e))}</span><em>${nf(e.q)}${e.u==='g'?' g':'×'}</em></li>`).join('')}</ul><div class="tl-acts"><button class="btn comi" data-plan="${s.id}">Comi isso</button><button class="btn ghost" data-add="${s.id}">Outra coisa</button></div></div>` : '';
-    return `<div class="meal tl${list.length?' tem':''}${ab?' aberta':''}${ehProx?' prox':''}${junto?' junto':''}" data-meal="${s.id}"><div class="tl-t">${hora.split(' · ')[0]}</div><div class="tl-n">${dot}</div><div class="tl-c"><div class="meal-h"><div class="t"${list.length?` role="button" tabindex="0" aria-expanded="${ab}" data-abre="${s.id}"`:''}><h3>${s.n}${ehProx?'<i class="tl-tag">próxima</i>':''}${list.length?'<i class="chev" aria-hidden="true"></i>':''}</h3><span>${sub}</span></div>${kc}${det||junto?'':`<button class="addbtn" data-add="${s.id}" aria-label="Adicionar em ${s.n}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`}</div>${det}${list.length?'<div class="m-det"><ul class="items">'+items+'</ul>'+foot+'</div>':''}${rep}</div></div>`;
+    return `<div class="meal tl${list.length?' tem':''}${ab?' aberta':''}${ehProx?' prox':''}${junto?' junto':''}" data-meal="${s.id}"><div class="tl-t">${hora.split(' · ')[0]}</div><div class="tl-n">${dot}</div><div class="tl-c"><div class="meal-h"><div class="t"${list.length?` role="button" tabindex="0" aria-expanded="${ab}" data-abre="${s.id}"`:''}><h3>${s.n}${ehProx?'<i class="tl-tag">próxima</i>':''}${list.length?'<i class="chev" aria-hidden="true"></i>':''}</h3><span>${sub}</span></div>${kc}${det||junto?'':`<button class="addbtn" data-add="${s.id}" aria-label="Adicionar em ${s.n}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`}</div>${det}${list.length?'<div class="m-det"><ul class="items">'+items+'</ul>'+foot+'</div>':''}${rep}${jaBtn}</div></div>`;
   }).join('');
   { let sb=null; try{ sb=sobraDia(sel); }catch(e){} try{ sobraMarca(sel, sb); }catch(e){} if(sb){ ms.insertAdjacentHTML('afterbegin', sobraHTML(sb,'hoje')); bindSobra(ms.querySelector('[data-sobra]'), sel, ()=>render()); } }
   ms.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openSheet(b.dataset.add));
   ms.querySelectorAll('[data-abre]').forEach(b=>b.onclick=()=>{ const id=b.dataset.abre; MEAL_ABERTA.has(id)?MEAL_ABERTA.delete(id):MEAL_ABERTA.add(id); renderHoje(); });
   ms.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{ const dd=day(sel); dd.ref[b.dataset.plan]=planoDe(dd,b.dataset.plan).map(([id,q])=>entry(id,q)); save(sel); toast('Refeição do plano registrada'); render(); });
+  ms.querySelectorAll('[data-jacomi]').forEach(b=>b.onclick=()=>openJaComi(b.dataset.jacomi));
   ms.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{ const sl=b.dataset.rep; const ont=(peek(addDays(sel,-1))||blank(sel)).ref[sl]||[]; const dd=day(sel); dd.ref[sl]=ont.map(e=>({...e})); save(sel); toast('Refeição de ontem repetida'); render(); });
   ms.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{ const sl=b.dataset.fav; const list=(peek(sel)||blank(sel)).ref[sl]||[]; if(!list.length) return; const n=prompt0(list); S.favs.unshift({n,slot:sl,it:list.map(e=>({...e}))}); S.favs=S.favs.slice(0,30); save(); toast('Salva nas favoritas: '+n); render(); });
   ms.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{ const [sl,i]=b.dataset.sw.split(':'); openSwap(sl,+i); });
@@ -1405,6 +1417,35 @@ function renderSwap(body, q){
   body.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ swapGrp=+b.dataset.g; renderSheet(); });
   body.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ const r=list[+b.dataset.x]; delete r._f; const d=day(sel); d.ref[swapCtx.slot][swapCtx.i]=r; save(sel); closeSheet(); toast('Trocado por '+r.n.split(',').slice(0,2).join(',')); render(); });
 }
+/* ---------- Já comi antes: refeições anteriores desta refeição, marcando as que cabem no plano ---------- */
+function jaComi(slot, ref){
+  ref=ref||ymd(new Date()); const d0=peek(ref)||blank(ref); const alvo=sum(planoDe(d0,slot).map(([id,q])=>entry(id,q)));
+  const grupos=new Map();
+  Object.keys(S.dias||{}).filter(ds=>ds<ref && ds>=addDays(ref,-120)).sort().reverse().forEach(ds=>{ const l=((S.dias[ds]||{}).ref||{})[slot]||[]; if(!l.length) return;
+    const sig=l.map(e=>(e.id||e.n)+':'+Math.round(e.q)).sort().join('|'); const g=grupos.get(sig); if(g){ g.vezes++; return; }
+    grupos.set(sig,{it:l.map(e=>({...e})),ult:ds,vezes:1}); });
+  // não repete o próprio plano
+  const sigPlano=planoDe(d0,slot).map(([id,q])=>id+':'+Math.round(q)).sort().join('|');
+  return [...grupos.entries()].filter(([sig])=>sig!==sigPlano).map(([,g])=>{ const t=sum(g.it); const dif=alvo.k?t.k-alvo.k:0; const cabe=alvo.k? Math.abs(dif)<=Math.max(60,alvo.k*0.15) && t.p>=alvo.p*0.75 : true; return {...g,t,dif,cabe,alvo}; })
+    .sort((a,b)=>(b.cabe-a.cabe)||(b.vezes-a.vezes)||(a.ult<b.ult?1:-1)).slice(0,25);
+}
+function jaComiEscala(g){ // proteína pela proteína do plano; o resto pelas calorias que sobram
+  const A=g.alvo||{}; if(!(A.k>0)) return g.it.map(e=>({...e}));
+  const ehP=e=>e.p*4>=e.c*4 && e.p*4>=e.g*9; const lim=(x,a,b)=>Math.min(b,Math.max(a,x));
+  const tp=sum(g.it.filter(ehP)), to=sum(g.it.filter(e=>!ehP(e)));
+  const fp=tp.p>1?lim(A.p*0.9/tp.p,0.6,1.8):1; const fo=to.k>1?lim((A.k-tp.k*fp)/to.k,0.4,1.8):1;
+  return g.it.map(e=>{ if(e.u!=='g') return {...e}; const q=Math.max(5,Math.round(e.q*(ehP(e)?fp:fo)/5)*5); const r=q/e.q; return {...e,q,k:Math.round(e.k*r),p:+(e.p*r).toFixed(1),c:+(e.c*r).toFixed(1),g:+(e.g*r).toFixed(1),f:+((e.f||0)*r).toFixed(1)}; }); }
+function openJaComi(slot){ sheetSlot=slot; picked=null; sheetMode='jacomi'; document.getElementById('busca').value=''; document.getElementById('sheetTitle').textContent='Já comi no '+SLOTS.find(s=>s.id===slot).n.toLowerCase(); document.getElementById('scrim').hidden=false; document.getElementById('sheet').hidden=false; renderSheet(); }
+function renderJaComi(body){
+  const l=jaComi(sheetSlot, sel); const curto=e=>e.n.split(',')[0].split(' (')[0];
+  if(!l.length){ body.innerHTML='<div class="empty">Ainda não tem outras refeições registradas aqui. Conforme você registrar, elas aparecem nesta lista.</div>'; return; }
+  const alvo=l[0].alvo; const cab=l.filter(x=>x.cabe).length;
+  body.innerHTML=`<div class="small muted" style="padding:4px 2px 8px">Plano desta refeição: <b>${nf(alvo.k)} kcal</b> e ${nf(alvo.p)} g de proteína. ${cab?`<b>${cab}</b> das suas refeições anteriores cabem (até 15% de diferença e proteína parecida).`:'Nenhuma cabe exatamente, mas dá para encaixar as quantidades.'}</div><ul class="jcl">`+l.map((g,i)=>`<li class="jc-i${g.cabe?' cabe':''}"><div class="jc-t"><span>${esc(g.it.map(e=>curto(e)).join(', '))}<small>${g.vezes>1?g.vezes+' vezes · ':''}última em ${fmtDia(g.ult)} · P ${nf(g.t.p)} · C ${nf(g.t.c)} · G ${nf(g.t.g)}</small></span><b class="small">${nf(g.t.k)} kcal</b></div><div class="jc-b">${g.cabe?'<i class="jc-ok">cabe no plano</i>':`<i class="jc-dif">${g.dif>0?'+':'−'}${nf(Math.abs(Math.round(g.dif)))} kcal do plano</i>`}<button class="btn sm" data-jcr="${i}">Comi isso</button>${!g.cabe&&g.it.some(e=>e.u==='g')?`<button class="btn ghost sm" data-jce="${i}">Encaixar no plano</button>`:''}</div></li>`).join('')+'</ul>';
+  const reg=(it,msg)=>{ const d=day(sel); d.ref[sheetSlot]=it.map(e=>({...e})); save(sel); closeSheet(); toast(msg); render(); };
+  body.querySelectorAll('[data-jcr]').forEach(b=>b.onclick=()=>reg(l[+b.dataset.jcr].it,'Refeição registrada'));
+  body.querySelectorAll('[data-jce]').forEach(b=>b.onclick=()=>{ const g=l[+b.dataset.jce]; const it=jaComiEscala(g); reg(it,'Registrada com as quantidades ajustadas ('+nf(sum(it).k)+' kcal)'); });
+}
+window.__jacomi={ jaComi:(s,r)=>jaComi(s,r), jaComiEscala:g=>jaComiEscala(g) };
 function openSheet(slot){ sheetSlot=slot; picked=null; sheetMode='alimentos'; document.getElementById('busca').value=''; document.getElementById('sheetTitle').textContent='Adicionar em '+SLOTS.find(s=>s.id===slot).n; document.getElementById('scrim').hidden=false; document.getElementById('sheet').hidden=false; renderSheet(); }
 function closeSheet(){ if(pfForced) return; document.getElementById('sheetClose').hidden=false; document.getElementById('scrim').hidden=true; document.getElementById('sheet').hidden=true; }
 document.getElementById('scrim').onclick=closeSheet; document.getElementById('sheetClose').onclick=closeSheet;
@@ -1419,9 +1460,10 @@ function renderSheet(){
   if(sheetMode==='perfil'){ bq.hidden=true; document.getElementById('seg').hidden=true; return renderPerfil(body); }
   if(sheetMode==='casa'){ document.getElementById('seg').hidden=true; bq.hidden=true; return renderCasa(body); }
   if(sheetMode==='cardapio'){ document.getElementById('seg').hidden=true; bq.hidden=!ed.add; return renderEditor(body,q); }
-  document.getElementById('seg').hidden = sheetMode==='troca' || sheetMode==='ia' || sheetMode==='receita';
+  document.getElementById('seg').hidden = sheetMode==='troca' || sheetMode==='ia' || sheetMode==='receita' || sheetMode==='jacomi';
   if(sheetMode==='ia'){ bq.hidden=true; return renderIA(body); }
   if(sheetMode==='receita'){ bq.hidden=true; document.getElementById('seg').hidden=true; return renderReceita(body); }
+  if(sheetMode==='jacomi'){ bq.hidden=true; document.getElementById('seg').hidden=true; return renderJaComi(body); }
   bq.placeholder = sheetMode==='troca' ? 'Filtrar: frango, peixe, queijo…' : 'Buscar entre '+nf(TACO.length+FOODS.length)+' alimentos: arroz, feijoada, pão de queijo…';
   if(sheetMode==='troca'){ return renderSwap(body, q); }
   if(sheetMode==='mercado'){ bq.placeholder='Nome do produto ou código de barras'; return renderMercado(body, bq.value.trim()); }
@@ -2964,6 +3006,22 @@ function cvBriefing() {
   return { per, chave: dia + '|noite', texto: `Fechando o dia: **${nf(Math.round(t.k))} de ${nf(M.kcal)} kcal**, proteína **${Math.round(t.p)} de ${M.p} g**, água ${nf((d.agua || 0) / 1000, 1)} de ${nf((M.agua || 0) / 1000, 1)} L.\n${av}` };
 }
 
+
+// "o que eu já comi no almoço que cabe na dieta?", "quero repetir algo que já comi"
+function cvJaComiPedido(txt) {
+  const t = cvNorm(txt);
+  if (!/\b(ja comi( antes)?|comi antes|ja registrei|refeic\w* (anteriores|que ja)|repetir (alguma|algo|uma|o que)|que eu (costumo|sempre como)|historico)\b/.test(t)) return null;
+  if (/^(comi|almocei|jantei|lanchei|tomei)\b/.test(t)) return null;
+  if (typeof jaComi !== 'function') return null;
+  const slot = cvAcharSlot(t) || (/\bo que (eu )?(ja )?comi\b/.test(t) && !/\b(cabe|encaix|dieta|plano|repet)/.test(t) ? null : cvSlotHora()); if (!slot) return null;
+  const l = jaComi(slot, ymd(new Date())).filter(g => g.it.every(e => e.id && cvFoodX(e.id)));
+  if (!l.length) return { tipo: 'resposta', texto: `Ainda não achei outras refeições registradas no ${cvSlotNome(slot).toLowerCase()}. Conforme você registrar, eu passo a sugerir as que cabem no plano.` };
+  const top = l.slice(0, 3); const cab = l.filter(g => g.cabe).length;
+  const curto = e => e.n.split(',')[0].split(' (')[0];
+  return { tipo: 'sugestao', dia: ymd(new Date()), slot, texto: `Já comeu ${l.length} refeiç${l.length > 1 ? 'ões' : 'ão'} diferentes no ${cvSlotNome(slot).toLowerCase()}${cab ? `, e ${cab} cabe${cab > 1 ? 'm' : ''} no plano (${nf(top[0].alvo.k)} kcal)` : ''}. As melhores:`,
+    opcoes: top.map(g => ({ titulo: (g.cabe ? 'Cabe no plano' : (g.dif > 0 ? '+' : '−') + nf(Math.abs(Math.round(g.dif))) + ' kcal do plano') + ' · ' + (g.vezes > 1 ? g.vezes + ' vezes' : 'em ' + fmtDia(g.ult)), itens: g.it.map(e => ({ id: e.id, q: e.q })), k: g.t.k, p: g.t.p, nomes: g.it.map(e => e.u === 'g' ? curto(e) + ' ' + nf(e.q) + ' g' : nf(e.q) + '× ' + curto(e)), slot })) };
+}
+
 // aplica a ação (guarda uma cópia do dia para "desfazer")
 let CV_DESFAZ = [];
 function cvAplica(a) {
@@ -3496,6 +3554,7 @@ function chatEnviar(txt) {
   let ck = null; try { ck = cvCheckin(txt); } catch (e) { ck = null; }
   if (ck) { CHAT.msgs.push({ role: 'chk', chk: ck, t: Date.now() }); chatGrava(); chatRender(); return; }
   { let inf = null; try { inf = cvInfoAlimento(txt) || cvPerguntaExata(txt); } catch (e) {} if (inf) { CHAT.msgs.push({ role: 'assistant', content: inf, t: Date.now(), local: true, nuvem: true }); chatGrava(); chatRender(); return; } } // valores da tabela: resposta na hora, sem IA
+  { let jc = null; try { jc = cvJaComiPedido(txt); } catch (e) {} if (jc && jc.tipo === 'resposta') { chatDiz(jc.texto); return; } if (jc) { CHAT.msgs.push({ role: 'sug', sug: jc, t: Date.now() }); chatGrava(); chatRender(); return; } }
   let pp = null; try { pp = cvPlanoPedido(txt); } catch (e) { pp = null; }
   if (pp && pp.tipo === 'resposta') { chatDiz(pp.texto); return; }
   if (pp && pp.tipo === 'acao') { pp.estado = 'pendente'; CHAT.msgs.push({ role: 'acao', acao: pp, t: Date.now() }); chatGrava(); chatRender(); return; }
@@ -3628,4 +3687,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612090249" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612091222" defer></script></body></html>
