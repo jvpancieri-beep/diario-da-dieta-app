@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612091703"></script><script>
+<script src="ponte.js?v=1.1.1-202612091735"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -2862,6 +2862,7 @@ function cvInterpreta(txt) {
   if (/\b(opcao|opcoes|sugest\w*|ideia|ideias|me da|me de|me manda|monta\w*|piada|conta uma|ajuda|dor|doi|doendo|sinto|culpad\w*|ansios\w*|tontura|alergi\w*|intoleran\w*|nao gosto|odeio|detesto|sempre|todo dia|todos os dias|semana que vem|amanha)\b/.test(t0) && !/\b(comi|almocei|jantei|lanchei|tomei|bebi)\b/.test(t0)) return null;
   // hipótese ou vontade ("poderíamos adicionar um bombom né", "queria um doce"): conversa, não registro
   if ((/^(poderiamos|podiamos|podemos|poderia|daria pra|da pra|sera que|seria|gostaria|vamos|bora|queria|to com vontade|estou com vontade)\b/.test(t0) || /\bne\s*$/.test(t0)) && !/\b(comi|almocei|jantei|lanchei|tomei|bebi|registr\w*|anot\w*)\b/.test(t0)) return null;
+  t0 = t0.replace(/\b(acabei de|acabo de|terminei de) (comer|tomar|beber|almocar|jantar|lanchar)\b/g, (x, a, v) => ({ comer: 'comi', tomar: 'tomei', beber: 'bebi', almocar: 'almocei', jantar: 'jantei', lanchar: 'lanchei' })[v]); // "acabei de tomar um whey"
   t0 = t0.replace(/,?\s*\b(esqueci de (marcar|anotar|registrar|colocar|por)( aqui)?|tinha esquecido|que eu esqueci|acho que|tipo assim|viu|hein)\b,?/g, ' ').replace(/\bne\b,?/g, ' ').replace(/\s+/g, ' ').trim(); // muletas: "comi 2 ovos né, esqueci de marcar"
   if (/\b(no|na|do|da) (meu |minha )?(plano|cardapio|dieta)\b/.test(t0) && !/\b(comi|almocei|jantei|lanchei|tomei|bebi)\b/.test(t0) && !/\bd?o plano\b.*\b(comi|segui)\b/.test(t0)) return null;
   // "o mesmo de ontem no almoço", "igual ontem", "aquele de sempre no café"
@@ -2875,7 +2876,8 @@ function cvInterpreta(txt) {
   // "comi o do plano (no almoço)": registra a refeição do cardápio
   if (/\b(comi|almocei|jantei|tomei|lanchei|segui|fiz|foi|era)\b.*\b(d?o plano|d?o cardapio|plano todo)\b/.test(t0) || /^(o )?do plano\b/.test(t0)) {
     const slot = cvAcharSlot(t0) || cvSlotHora();
-    const itens = (planoDe(d, slot) || []).map(([id, q]) => { const f = cvFoodX(id); return f ? { texto: f.n, nome: f.n, achou: true, forte: true, id, q, alts: [id] } : null; }).filter(Boolean);
+    const fr = /\b(metade|meio|meia)\b/.test(t0) ? 0.5 : /\b(um terco|1\/3)\b/.test(t0) ? 1 / 3 : /\b(dois tercos|2\/3)\b/.test(t0) ? 2 / 3 : /\b(o dobro|dobro|dobrado)\b/.test(t0) ? 2 : 1; // "comi só metade do almoço do plano"
+    const itens = (planoDe(d, slot) || []).map(([id, q]) => { const f = cvFoodX(id); if (!f) return null; const qq = fr === 1 ? q : cvQtdRedonda(f, q * fr); return { texto: f.n, nome: f.n, achou: true, forte: true, id, q: qq, alts: [id] }; }).filter(Boolean);
     if (itens.length) return { tipo: 'acao', dia, slot, itens };
   }
   // peso
@@ -3794,4 +3796,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612091703" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612091735" defer></script></body></html>
