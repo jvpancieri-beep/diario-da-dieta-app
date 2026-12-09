@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612091222"></script><script>
+<script src="ponte.js?v=1.1.1-202612091545"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -2631,7 +2631,7 @@ function cvLimpaTempo(t) { CV_SLOT_RE.forEach(([, re]) => { t = t.replace(new Re
 // alimentos: busca na base do app (plano, seus alimentos, TACO e IBGE), com nomes curtos que a pessoa usa
 const CV_APELIDO = { 'x-salada': 'Cheeseburger', 'x salada': 'Cheeseburger', 'x-burguer': 'Cheeseburger', 'x burguer': 'Cheeseburger', 'x-burger': 'Cheeseburger', 'x-bacon': 'Cheeseburger', 'x bacon': 'Cheeseburger', 'x-egg': 'Cheese egg', 'x egg': 'Cheese egg', 'x-tudo': 'Cheese tudo', 'x tudo': 'Cheese tudo', 'misto quente': 'Misto-quente ou frio', 'misto': 'Misto-quente ou frio', 'cachorro quente': 'Cachorro-quente', 'hot dog': 'Cachorro-quente', salada: 'Alface e tomate', 'salada verde': 'Alface e tomate', 'coca zero': 'Refrigerante de cola diet', 'refrigerante zero': 'Refrigerante de cola diet', 'coca cola zero': 'Refrigerante de cola diet', 'coca light': 'Refrigerante de cola light', 'coca cola': 'Refrigerante de cola tradicional', guarana: 'Refrigerante de guaraná tradicional', 'guarana zero': 'Refrigerante de cola diet', torrada: 'Torrada de qualquer pão', torradas: 'Torrada de qualquer pão', 'frango cremoso': 'Frango cremoso', estrogonofe: 'Strogonoff', 'cafe preto': 'Café', 'frango grelhado': 'Frango, peito, sem pele, grelhado', 'peito de frango grelhado': 'Frango, peito, sem pele, grelhado', 'file de frango': 'Frango, peito, sem pele, grelhado', 'iogurte proteico': 'Iogurte proteico', 'iogurte proteina': 'Iogurte proteico', yopro: 'Iogurte proteico', pao: 'Pão francês', ovos: 'Ovo inteiro cozido', ovo: 'Ovo inteiro cozido', 'ovo frito': 'Ovo, de galinha, inteiro, frito', 'ovos mexidos': 'Ovo, de galinha, inteiro, frito', arroz: 'Arroz branco cozido', feijao: 'Feijão carioca cozido', frango: 'Frango (peito sem pele) cozido', 'carne moida': 'Carne moída (patinho) cozida', batata: 'Batata inglesa cozida', cafe: 'Café, infusão 10%', leite: 'Leite de vaca integral', 'cafe com leite': 'Café com leite', 'pao com ovo': 'Pão francês', whey: 'Whey', banana: 'Banana prata', maca: 'Maçã fuji', 'pao de forma': 'Pão de forma integral', queijo: 'Queijo minas frescal', iogurte: 'Iogurte proteico', aveia: 'Aveia em flocos', rap10: 'Rap10 integral', macarrao: 'Macarrão cru', bife: 'Carne, bovina, miolo de alcatra, sem gordura, grelhado', carne: 'Carne, bovina, miolo de alcatra, sem gordura, grelhado', 'pao de queijo': 'Pão, de queijo, assado', cuscuz: 'Cuscuz, de milho, cozido', hamburguer: 'Hambúrguer, bovino, grelhado', coxinha: 'Coxinha de frango, frita', presunto: 'Presunto, sem capa de gordura', 'ovo cozido': 'Ovo inteiro cozido', refrigerante: 'Refrigerante, tipo cola', coca: 'Refrigerante, tipo cola' };
 // peso de 1 unidade (g) quando a pessoa diz só o número ("2 ovos", "1 bife") e o alimento da tabela é por 100 g
-const CV_PESO_UN = [[/^ovo/, 50], [/^pao de queijo/, 40], [/^pao/, 50], [/^bife|^file/, 120], [/^banana/, 80], [/^maca/, 130], [/^laranja|^tangerina|^mexerica/, 150], [/^pizza/, 110], [/^pastel/, 80], [/^coxinha|^esfiha|^esfirra|^salgado|^kibe|^quibe/, 80], [/^hamburguer/, 120], [/^tapioca/, 80], [/^iogurte/, 170], [/^bolo/, 60], [/^torrada/, 12], [/^manteiga|^margarina|^requeijao/, 10], [/^queijo/, 30], [/^presunto|^peito de peru/, 15], [/^acai/, 300], [/^chocolate/, 25], [/^tapioca/, 80], [/^biscoito|^bolacha/, 7], [/^cuscuz/, 120], [/^refrigerante|^coca|^suco/, 350], [/^cafe|^leite|^cha\b/, 150], [/^sanduiche|^misto/, 150], [/^batata/, 150], [/^coxa|^sobrecoxa/, 100]];
+const CV_PESO_UN = [[/^ovo/, 50], [/^pao de queijo/, 40], [/^pao/, 50], [/^bife|^file/, 120], [/^banana/, 80], [/^maca/, 130], [/^laranja|^tangerina|^mexerica/, 150], [/^pizza/, 110], [/^pastel/, 80], [/^coxinha|^esfiha|^esfirra|^salgado|^kibe|^quibe/, 80], [/^hamburguer/, 120], [/^tapioca/, 80], [/^iogurte/, 170], [/^bolo/, 60], [/^torrada/, 12], [/^manteiga|^margarina|^requeijao/, 10], [/^queijo/, 30], [/^presunto|^peito de peru/, 15], [/^acai/, 300], [/^chocolate/, 25], [/^tapioca/, 80], [/^biscoito|^bolacha/, 7], [/^cuscuz/, 120], [/^refrigerante|^coca|^suco/, 350], [/^cafe|^leite|^cha\b/, 150], [/^sanduiche|^misto/, 150], [/^batata/, 150], [/^coxa|^sobrecoxa/, 100], [/^bombo/, 20], [/^brigadeiro|^beijinho|^pacoca|^pe de moleque/, 20], [/^trufa/, 30], [/^barra|^barrinha/, 25], [/^goiabada/, 30], [/^sorvete/, 70]];
 function cvPesoUn(nome) { const n = cvNorm(nome); const m = CV_PESO_UN.find(([r]) => r.test(n)); return m ? m[1] : null; }
 // correção de erro de digitação: troca palavras que não existem na base pela mais parecida
 let CV_VOC = null;
@@ -2789,6 +2789,8 @@ function cvInterpreta(txt) {
   if (/^(desfaz|desfazer|desfaca|volta|voltar|cancela o ultimo|apaga o ultimo|errei)\b/.test(t0)) return { tipo: 'desfazer' };
   // conversa, pedido de ideia ou de mudança no plano: não é registro (vai para a IA)
   if (/\b(opcao|opcoes|sugest\w*|ideia|ideias|me da|me de|me manda|monta\w*|piada|conta uma|ajuda|dor|doi|doendo|sinto|culpad\w*|ansios\w*|tontura|alergi\w*|intoleran\w*|nao gosto|odeio|detesto|sempre|todo dia|todos os dias|semana que vem|amanha)\b/.test(t0) && !/\b(comi|almocei|jantei|lanchei|tomei|bebi)\b/.test(t0)) return null;
+  // hipótese ou vontade ("poderíamos adicionar um bombom né", "queria um doce"): conversa, não registro
+  if ((/^(poderiamos|podiamos|podemos|poderia|daria pra|da pra|sera que|seria|gostaria|vamos|bora|queria|to com vontade|estou com vontade)\b/.test(t0) || /\bne\s*$/.test(t0)) && !/\b(comi|almocei|jantei|lanchei|tomei|bebi|registr\w*|anot\w*)\b/.test(t0)) return null;
   if (/\b(no|na|do|da) (meu |minha )?(plano|cardapio|dieta)\b/.test(t0) && !/\b(comi|almocei|jantei|lanchei|tomei|bebi)\b/.test(t0) && !/\bd?o plano\b.*\b(comi|segui)\b/.test(t0)) return null;
   // "o mesmo de ontem no almoço", "igual ontem", "aquele de sempre no café"
   if (/\b(mesm[oa]|igual)\b.*\bontem\b|\b(de sempre|o de sempre|aquele de sempre|o mesmo de sempre)\b/.test(t0)) {
@@ -3008,6 +3010,31 @@ function cvBriefing() {
 
 
 // "o que eu já comi no almoço que cabe na dieta?", "quero repetir algo que já comi"
+// "queria um doce na dieta", "poderíamos adicionar um bombom?": mostra doces que cabem, sem registrar nada
+const CV_DOCES = [['i549', 20], ['t498', 25], ['i581', 20], ['i589', 20], ['i559', 30], ['i623', 25]];
+function cvDocePedido(txt) {
+  const t = cvNorm(txt).replace(/[?!.]/g, ' ').replace(/\s+/g, ' ').trim();
+  const mDoce = /\b(doces?|docinho|sobremesa|chocolates?|bombom|bombons|brigadeiros?|pacocas?|sorvetes?|trufas?|goiabada|pe de moleque|barra de cereais?|barrinha)\b/.exec(t); if (!mDoce) return null;
+  if (/\b(comi|almocei|jantei|lanchei|tomei|bebi|registr\w*|anot\w*)\b/.test(t)) return null;
+  if (/\b(plano|cardapio|todo dia|todos os dias|a partir de hoje|pra sempre|para sempre)\b/.test(t)) return null;
+  if (!/\b(queria|quero|posso|poderia|poderiamos|podiamos|podemos|da pra|daria|cabe|caberia|encaix\w*|adiciona\w*|coloca\w*|inclui\w*|incluir|vontade|liberad\w*|pode|vale|tem como|ne)\b/.test(t) && !/\?\s*$/.test(String(txt))) return null;
+  const dia = ymd(new Date()); const d = peek(dia) || blank(dia); const M = metasDia(dia); const tot = dayTot(d);
+  const falta = Math.round((M.kcal || M.k || 0) - tot.k);
+  const op = (id, q) => { const f = cvFoodX(id); if (!f) return null; const e = cvEntryX(id, q); if (!e) return null; const nn = f.n.replace(/\s*\(.*\)$/, '').replace(/, de qualquer marca|de qualquer marca/, '').replace(/,\s*/g, ' ').trim(); return { id, q, k: e.k, p: e.p, nome: nn }; };
+  let pedido = null;
+  if (!/^doces?$|^docinho$|^sobremesa$/.test(mDoce[1])) { let a = null; try { a = cvInterpreta('comi 1 ' + mDoce[1].replace(/s$/, '')); } catch (e) {} const it = a && a.itens && a.itens[0]; if (it && it.achou && it.forte) pedido = op(it.id, it.q); }
+  const lim = falta > 400 ? 170 : 120;
+  const outros = CV_DOCES.map(([id, q]) => op(id, q)).filter(o => o && o.k <= lim && (!pedido || o.id !== pedido.id));
+  const lista = (pedido ? [pedido] : []).concat(outros).slice(0, 3);
+  if (!lista.length) return null;
+  const slot = cvSlotHora();
+  const nomeP = pedido ? (pedido.q && cvFoodX(pedido.id).u === 'g' ? pedido.nome.toLowerCase() + ' (' + nf(pedido.q) + ' g)' : pedido.nome.toLowerCase()) : '';
+  let texto;
+  if (falta <= 60) texto = `Hoje você já bateu a meta (${nf(Math.max(0, falta))} kcal sobrando). Se a vontade apertar, fique no menor, uns 100 kcal, e compense tirando um pouco do carbo amanhã.`;
+  else texto = `Cabe sim${pedido ? `: ${nomeP} tem ${nf(pedido.k)} kcal` : ''}. Hoje ainda faltam ${nf(falta)} kcal. Um doce pequeno, até uns ${lim} kcal, entra bem no lanche ou logo depois do almoço ou do jantar, e eu ajusto o resto do dia se precisar.`;
+  texto += `\n\nToque em "Comer esta" quando for comer. Para deixar fixo no cardápio, diga por exemplo "adiciona 1 ${pedido ? mDoce[1].replace(/s$/, '').replace(/ons$/, 'om') : 'bombom'} no plano do lanche" que eu recalculo o resto do plano.`;
+  return { tipo: 'sugestao', dia, slot, texto, opcoes: lista.map((o, i) => ({ titulo: i === 0 && pedido ? 'O que você pediu' : 'Doce que cabe', itens: [{ id: o.id, q: o.q }], k: o.k, p: o.p, nomes: [o.nome + ' ' + nf(o.q) + ' g'], slot })) };
+}
 function cvJaComiPedido(txt) {
   const t = cvNorm(txt);
   if (!/\b(ja comi( antes)?|comi antes|ja registrei|refeic\w* (anteriores|que ja)|repetir (alguma|algo|uma|o que)|que eu (costumo|sempre como)|historico)\b/.test(t)) return null;
@@ -3241,7 +3268,7 @@ function cvSugere(txt) {
   const texto = `Para o ${cvSlotNome(slot).toLowerCase()}, cabem cerca de ${nf(alvo.k)} kcal e ${nf(alvo.p)} g de proteína (faltam ${nf(rest.k)} kcal no dia). Ajustei as quantidades:`;
   return { tipo: 'sugestao', dia, slot, texto, opcoes: ops.slice(0, 3) };
 }
-window.__cv.cvSugere = cvSugere;
+window.__cv.cvSugere = cvSugere; window.__cv.cvDocePedido = cvDocePedido;
 
 // ===== Atalhos: o que você mais registra nesse horário (últimos 30 dias) =====
 function cvFrequentes(slot, n) {
@@ -3379,7 +3406,7 @@ function chatBaixarHTML(E) {
 }
 function chatAcaoHTML(m, idx) {
   const a = m.acao; const kc = (x) => { try { return cvEntry(x.id, x.q).k; } catch (e) { return 0; } };
-  if (a.estado === 'cancelado') return '<div class="ch-msg ia ch-canc">Cancelado, não salvei nada.<span class="ch-h">' + chatHora(m.t) + '</span></div>';
+  if (a.estado === 'cancelado') { const oq = (a.itens || []).filter(x => x.achou).map(x => String(x.nome || '').replace(/\s*\(.*\)$/, '').split(',')[0]).slice(0, 3).join(', '); return '<div class="ch-msg ia ch-canc">' + (oq ? 'Não registrei ' + esc(oq) + '.' : 'Cancelado, não salvei nada.') + '<span class="ch-h">' + chatHora(m.t) + '</span></div>'; }
   if (a.estado !== 'pendente') return '';
   let h = '<div class="ch-acao" data-acao="' + idx + '"><b>Confere antes de eu salvar:</b>';
   if (a.itens && a.itens.length) {
@@ -3555,6 +3582,7 @@ function chatEnviar(txt) {
   if (ck) { CHAT.msgs.push({ role: 'chk', chk: ck, t: Date.now() }); chatGrava(); chatRender(); return; }
   { let inf = null; try { inf = cvInfoAlimento(txt) || cvPerguntaExata(txt); } catch (e) {} if (inf) { CHAT.msgs.push({ role: 'assistant', content: inf, t: Date.now(), local: true, nuvem: true }); chatGrava(); chatRender(); return; } } // valores da tabela: resposta na hora, sem IA
   { let jc = null; try { jc = cvJaComiPedido(txt); } catch (e) {} if (jc && jc.tipo === 'resposta') { chatDiz(jc.texto); return; } if (jc) { CHAT.msgs.push({ role: 'sug', sug: jc, t: Date.now() }); chatGrava(); chatRender(); return; } }
+  { let dc = null; try { dc = cvDocePedido(txt); } catch (e) {} if (dc) { const mostra = () => { CHAT.msgs.push({ role: 'sug', sug: dc, t: Date.now() }); chatGrava(); chatRender(); }; if (CHAT.nuvem && CHAT.nuvem.ligada) chatNuvem(txt, mostra, dc); else mostra(); return; } } // vontade de doce: opções que cabem (IA responde; se falhar, mostra as do app)
   let pp = null; try { pp = cvPlanoPedido(txt); } catch (e) { pp = null; }
   if (pp && pp.tipo === 'resposta') { chatDiz(pp.texto); return; }
   if (pp && pp.tipo === 'acao') { pp.estado = 'pendente'; CHAT.msgs.push({ role: 'acao', acao: pp, t: Date.now() }); chatGrava(); chatRender(); return; }
@@ -3620,6 +3648,7 @@ async function chatNuvem(txt, reserva, sugLocal) {
     CHAT.msgs.splice(CHAT.msgs.indexOf(m), 1); chatGrava(); reserva(); return;
   } else {
     m.local = true;
+    if (/c[oó]digo D/.test(falha)) falha = 'A IA demorou demais para responder agora. Tente de novo em alguns segundos, ou me diga o que comeu que eu registro direto.';
     m.content = r ? (IA_FALHA[r.motivo] || 'A IA não respondeu agora (código ' + (r.cod || '?') + '). Tente de novo daqui a pouco.') : (falha || 'Sem internet agora.');
     if (r && r.motivo === 'sem_chave' && CHAT.nuvem) CHAT.nuvem.ligada = false;
     if (r && r.motivo === 'chave' && CHAT.nuvem && CHAT.nuvem.dono) CHAT.nuvem.ligada = false;
@@ -3687,4 +3716,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612091222" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612091545" defer></script></body></html>
