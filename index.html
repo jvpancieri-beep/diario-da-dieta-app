@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612091545"></script><script>
+<script src="ponte.js?v=1.1.1-202612091612"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -3582,7 +3582,7 @@ function chatEnviar(txt) {
   if (ck) { CHAT.msgs.push({ role: 'chk', chk: ck, t: Date.now() }); chatGrava(); chatRender(); return; }
   { let inf = null; try { inf = cvInfoAlimento(txt) || cvPerguntaExata(txt); } catch (e) {} if (inf) { CHAT.msgs.push({ role: 'assistant', content: inf, t: Date.now(), local: true, nuvem: true }); chatGrava(); chatRender(); return; } } // valores da tabela: resposta na hora, sem IA
   { let jc = null; try { jc = cvJaComiPedido(txt); } catch (e) {} if (jc && jc.tipo === 'resposta') { chatDiz(jc.texto); return; } if (jc) { CHAT.msgs.push({ role: 'sug', sug: jc, t: Date.now() }); chatGrava(); chatRender(); return; } }
-  { let dc = null; try { dc = cvDocePedido(txt); } catch (e) {} if (dc) { const mostra = () => { CHAT.msgs.push({ role: 'sug', sug: dc, t: Date.now() }); chatGrava(); chatRender(); }; if (CHAT.nuvem && CHAT.nuvem.ligada) chatNuvem(txt, mostra, dc); else mostra(); return; } } // vontade de doce: opções que cabem (IA responde; se falhar, mostra as do app)
+  { let dc = null; try { dc = cvDocePedido(txt); } catch (e) {} if (dc) { const mostra = () => { CHAT.msgs.push({ role: 'sug', sug: dc, t: Date.now() }); chatGrava(); chatRender(); }; if (CHAT.nuvem && CHAT.nuvem.ligada) chatNuvem(txt, mostra, dc, true); else mostra(); return; } } // vontade de doce: opções que cabem (IA responde; se falhar, mostra as do app)
   let pp = null; try { pp = cvPlanoPedido(txt); } catch (e) { pp = null; }
   if (pp && pp.tipo === 'resposta') { chatDiz(pp.texto); return; }
   if (pp && pp.tipo === 'acao') { pp.estado = 'pendente'; CHAT.msgs.push({ role: 'acao', acao: pp, t: Date.now() }); chatGrava(); chatRender(); return; }
@@ -3613,7 +3613,7 @@ function chatEnviar(txt) {
   window.nativo({ t: 'ia_chat', id, messages: [{ role: 'system', content: chatContexto(txt) }, ...hist] });
 }
 const IA_FALHA = { ocupado: 'O coach está muito requisitado neste minuto. Tenta de novo daqui a pouco.', sem_chave: 'A IA de conversa ainda não foi ligada.', limite: 'A IA atingiu o limite de mensagens de hoje. Registrar comida, água e peso continua funcionando normal.', chave: 'A chave da IA não foi aceita pelo Google. Cole uma chave nova.' };
-async function chatNuvem(txt, reserva, sugLocal) {
+async function chatNuvem(txt, reserva, sugLocal, semCmd) {
   const hist = CHAT.msgs.filter(m => (m.role === 'user' || m.role === 'assistant') && m.content).slice(-10).map(m => ({ r: m.role === 'user' ? 'u' : 'a', t: m.content }));
   let ctx = ''; try { ctx = chatContextoIA(txt); } catch (e) { try { ctx = chatContexto(txt); } catch (x) {} }
   const id = 'n' + Date.now();
@@ -3627,7 +3627,7 @@ async function chatNuvem(txt, reserva, sugLocal) {
   if (r && r.ok) {
     m.content = r.resposta || 'Certo.'; m.nuvem = true; if (r.memorias && r.memorias.length) m.mem = r.memorias.slice(0, 3).map(String);
     let n = 0;
-    (r.comandos || []).forEach(c => {
+    (semCmd ? [] : (r.comandos || [])).forEach(c => { // semCmd: pergunta/vontade, a IA não abre cartão de registro
       c = String(c).replace(/\b(i\d+|off\d+|t\d+)\b/g, w => { const f = cvFoodX(w); return f ? f.n.replace(/\s*\(.*\)$/, '').split(',')[0].toLowerCase() : w; }); // a IA às vezes escreve o id no lugar do nome
       let a = null; try { a = cvInterpreta(c); } catch (e) {}
       if (!a) return;
@@ -3643,7 +3643,7 @@ async function chatNuvem(txt, reserva, sugLocal) {
     if (ops.length) CHAT.msgs.push({ role: 'sug', sug: { tipo: 'sugestao', ia: true, dia: ymd(new Date()), slot: ops[0].slot || cvSlotHora(), texto: '', opcoes: ops }, t: Date.now() });
     else if (sugLocal && !n && sugLocal.opcoes && sugLocal.opcoes.length) CHAT.msgs.push({ role: 'sug', sug: Object.assign({}, sugLocal, { texto: '' }), t: Date.now() }); // pediu o que comer e a IA só escreveu: mostra as opções do app
     m.chips = (r.perguntas || []).map(x => String(x).slice(0, 60)).filter(Boolean).slice(0, 3);
-    if (((r.comandos || []).length || (r.mudancas || []).length) && !n) m.content += '\n\n(Não consegui montar o registro sozinho. Escreva, por exemplo, "comi 100 g de frango no almoço".)';
+    if (((semCmd ? [] : (r.comandos || [])).length || (r.mudancas || []).length) && !n) m.content += '\n\n(Não consegui montar o registro sozinho. Escreva, por exemplo, "comi 100 g de frango no almoço".)';
   } else if (reserva) {
     CHAT.msgs.splice(CHAT.msgs.indexOf(m), 1); chatGrava(); reserva(); return;
   } else {
@@ -3716,4 +3716,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612091545" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612091612" defer></script></body></html>
