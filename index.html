@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612090248"></script><script>
+<script src="ponte.js?v=1.1.1-202612090249"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -3601,7 +3601,7 @@ async function avLigar() {
 async function avDesligar() { const sub = await avAtual(); if (sub) { try { await sub.unsubscribe(); } catch (e) {} } try { await db.doc('data/users/' + uid + '/push/sub').delete(); } catch (e) {} AV.estado = 'desligado'; toast('Avisos desligados'); }
 function avisosHTML() {
   if (!window.__pwa) return ''; AV.cfg = AV.cfg || avLeCfg();
-  const it = [['refeicoes', 'Refeições', 'no horário de cada uma'], ['inteligente', 'Avisos inteligentes', 'refeição sem registro e proteína faltando às 18h'], ['agua', 'Água', '10h, 14h e 17h, se estiver atrás'], ['peso', 'Pesagem', '6h, se ainda não pesou'], ['checkin', 'Check-in da semana', 'domingo às 9h']];
+  const it = [['refeicoes', 'Refeições', 'no horário de cada uma'], ['inteligente', 'Avisos inteligentes', 'plano do dia de manhã, fechamento às 21h, refeição sem registro e proteína faltando'], ['agua', 'Água', '10h, 14h e 17h, se estiver atrás'], ['peso', 'Pesagem', '6h, se ainda não pesou'], ['checkin', 'Check-in da semana', 'domingo às 9h']];
   let corpo;
   if (!avPode()) corpo = '<span class="small muted">Este aparelho não aceita avisos. No iPhone, precisa do iOS 16.4 ou mais e do app adicionado à Tela de Início.</span>';
   else if (!avInstalado()) corpo = '<span class="small">Para receber avisos, abra o app pelo ícone da Tela de Início (Safari > Compartilhar > Adicionar à Tela de Início).</span>';
@@ -3628,4 +3628,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612090248" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612090249" defer></script></body></html>
