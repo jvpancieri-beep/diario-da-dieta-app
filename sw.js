@@ -1,6 +1,6 @@
 // Service worker do Diário da Dieta: o app abre sem internet.
 // A tela vem da rede quando dá (para pegar versões novas) e do cache quando não dá.
-const CACHE = 'diario-1.1.1-202612082323';
+const CACHE = 'diario-1.1.1-202612090248';
 const BASE = ['./', 'index.html', 'ponte.js', 'codigo.js', 'zxing_reader.wasm', 'manifest.webmanifest', 'icones/apple-touch-icon.png', 'icones/icone-192.png', 'icones/icone-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('diario-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -17,6 +17,6 @@ self.addEventListener('push', (e) => {
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close(); const t = (e.notification.data && e.notification.data.tag) || '';
-  const url = new URL(t === 'checkin' ? './?abrir=checkin' : /^sobra/.test(t) ? './?abrir=sobra' : (/^(ref_|falta_|prot)/.test(t) ? './?abrir=chat' : './'), self.registration.scope).href;
+  const url = new URL(t === 'checkin' ? './?abrir=checkin' : /^sobra/.test(t) ? './?abrir=sobra' : (/^(ref_|falta_|prot|bomdia|noite)/.test(t) ? './?abrir=chat' : './'), self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => { for (const c of cs) { if ('navigate' in c) { c.focus(); return c.navigate(url); } } return self.clients.openWindow(url); }));
 });

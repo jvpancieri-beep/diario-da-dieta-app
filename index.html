@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612082323"></script><script>
+<script src="ponte.js?v=1.1.1-202612090248"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -380,6 +380,9 @@ body #chBtn{width:36px;height:36px;border-radius:18px}
 .ch-rec{display:flex;flex-direction:column;gap:4px;margin-top:4px;padding:8px 10px;border-radius:12px;background:rgba(0,54,65,.06)}
 .ch-rec .small span{font-weight:600}
 .ch-rec ul li{font-size:.8rem;padding:3px 0}
+.ch-comp{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:12px;background:rgba(0,54,65,.06)}
+.ch-comp-b{display:flex;flex-wrap:wrap;gap:6px}
+.ch-comp .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:600;color:inherit}
 
 /* ===== Visual 2 (dez/2026): mais limpo. Entra por último e só muda aparência. =====
    Ideia: fundo neutro, cartões brancos sem borda com sombra leve, um botão forte por área,
@@ -2911,6 +2914,56 @@ function cvInfoAlimento(txt) {
   return linhas.join('\n') + `\n\nSe comeu, é só dizer "comi ${e0.u === 'g' ? nf(e0.q) + ' g de ' + n0 : nf(e0.q) + ' ' + n0}".`;
 }
 
+
+// comida ambígua: o cartão pergunta o acompanhamento ou o tamanho com botões rápidos
+const CV_COMPL = [
+  { re: /^acai\b/, p: 'Tinha acompanhamento?', ops: [['Granola', '30 g de granola'], ['Leite em pó', '20 g de leite em po'], ['Leite condensado', '20 g de leite condensado'], ['Banana', '1 banana'], ['Paçoca', '20 g de pacoca']], tam: [['300 ml', 300], ['500 ml', 500], ['700 ml', 700]] },
+  { re: /^cafe( tipo expresso| coado| preto)?$/, p: 'Com açúcar ou leite?', ops: [['1 colher de açúcar', '5 g de acucar'], ['2 colheres de açúcar', '10 g de acucar'], ['Leite', '50 ml de leite integral']] },
+  { re: /^pao (frances|de forma|integral)|^pao$/, p: 'Com recheio?', ops: [['Manteiga', '10 g de manteiga'], ['Requeijão', '20 g de requeijao'], ['Queijo', '1 fatia de mucarela'], ['Ovo', '1 ovo'], ['Presunto', '1 fatia de presunto']] },
+  { re: /^tapioca/, p: 'Recheio da tapioca?', ops: [['Queijo', '30 g de mucarela'], ['Frango', '50 g de frango'], ['Ovo', '1 ovo'], ['Coco', '10 g de coco'], ['Manteiga', '5 g de manteiga']] },
+  { re: /^suco de (laranja|limao|maracuja|uva|abacaxi|acerola|morango|goiaba|caju|manga)$/, p: 'Tinha açúcar?', ops: [['Com açúcar', '10 g de acucar']] },
+  { re: /^iogurte natural/, p: 'Com algo junto?', ops: [['Granola', '30 g de granola'], ['Mel', '10 g de mel'], ['Banana', '1 banana']] },
+  { re: /^alface|^salada/, p: 'Com tempero?', ops: [['Azeite', '1 azeite']] },
+];
+function cvComplementos(a) {
+  if (!a || !a.itens || a.mudanca) return [];
+  const out = []; const ja = new Set(a.itens.filter(x => x.achou).map(x => x.id));
+  a.itens.forEach((x, j) => { if (!x.achou || out.length >= 2) return; const f = cvFoodX(x.id); if (!f) return; const n = norm(f.n.replace(/\s*\(.*\)$/, '').split(',')[0]).trim();
+    const r = CV_COMPL.find(c => c.re.test(n)); if (!r) return;
+    const ops = r.ops.filter(([rot]) => !(a.compUsado || {})[j + rot]).map(([rot, frase]) => ({ rot, frase })).filter(o => { try { const b = cvInterpreta('comi ' + o.frase); if (!b || !b.itens || b.itens.length !== 1 || !b.itens[0].achou) return false; const id = b.itens[0].id; return id && !ja.has(id); } catch (e) { return false; } });
+    const tam = r.tam && x.it && x.it.gramas == null && !x.it.un && (x.it.n == null || x.it.n <= 1) && !(a.compUsado || {})[j + 'tam'] ? r.tam : null;
+    if (ops.length || tam) out.push({ j, nome: n, p: r.p, ops, tam });
+  });
+  return out;
+}
+function cvAddComplemento(a, j, rot, frase) {
+  let b = null; try { b = cvInterpreta('comi ' + frase); } catch (e) {} const novos = (b && b.itens || []).filter(x => x.achou);
+  if (!novos.length) return false; a.itens.push(...novos); a.compUsado = a.compUsado || {}; a.compUsado[j + rot] = 1; return true;
+}
+
+
+// coach que puxa conversa: ao abrir o chat de manhã mostra o plano do dia; à noite, fecha o dia
+function cvBriefing() {
+  const agora = new Date(); const h = agora.getHours() + agora.getMinutes() / 60; const dia = ymd(agora);
+  const per = h >= 5 && h < 11 ? 'manha' : h >= 20 ? 'noite' : null; if (!per) return null;
+  const d = peek(dia) || blank(dia); const M = metasDia(dia); const t = dayTot(d);
+  const nomes = its => its.map(([id, q]) => { const e = cvEntryX(id, q); return e ? e.n.replace(/\s*\(.*\)$/, '').split(',')[0].toLowerCase() : ''; }).filter(Boolean);
+  const kc = its => Math.round(sum(its.map(([id, q]) => cvEntryX(id, q)).filter(Boolean)).k);
+  if (per === 'manha') {
+    if (SLOTS.filter(s => (d.ref[s.id] || []).length).length >= 2) return null; // já está registrando: não atrapalha
+    const linhas = SLOTS.map(s => { const its = (d.ref[s.id] || []).length ? null : planoDe(d, s.id) || []; if (!its || !its.length) return null; const hr = (d.treino && s.ht ? s.ht : s.h).split(' · ')[0]; return `- **${s.n}** ${hr}: ${nomes(its).slice(0, 4).join(', ')} (${nf(kc(its))} kcal)`; }).filter(Boolean);
+    return { per, chave: dia + '|manha', texto: `Bom dia! Hoje é dia de **${d.treino ? 'treino' : 'descanso'}**. Meta: **${nf(M.kcal)} kcal** e **${M.p} g** de proteína.\n${linhas.join('\n')}\nComeu algo diferente? É só me contar que eu ajusto o resto do dia.` };
+  }
+  if (!(t.k > 0)) return null;
+  const fk = M.kcal - t.k, fp = M.p - t.p; const abertas = SLOTS.filter(s => !(d.ref[s.id] || []).length && (planoDe(d, s.id) || []).length && horaSlot(s.id, d) >= h - 0.5);
+  let av;
+  if (t.k > M.kcal + 150) av = `Passou **${nf(Math.round(t.k - M.kcal))} kcal**. Acontece: amanhã segue o plano normal, sem compensar.`;
+  else if (fp > M.p * 0.15) av = `Faltam **${Math.round(fp)} g de proteína**. Dá para fechar com um iogurte proteico, ovos ou whey${abertas.length ? ' na ' + abertas[abertas.length - 1].n.toLowerCase() : ''}.`;
+  else if (Math.abs(fk) <= M.kcal * 0.1) av = 'Dia redondo, dentro da meta e com a proteína em dia. 💪';
+  else av = `Ainda faltam **${nf(Math.round(fk))} kcal**${abertas.length ? ': ' + abertas.map(s => s.n.toLowerCase() + ' (' + nf(kc(planoDe(d, s.id))) + ' kcal)').join(' e ') + ' ainda ' + (abertas.length > 1 ? 'estão abertas' : 'está aberta') : ''}.`;
+  return { per, chave: dia + '|noite', texto: `Fechando o dia: **${nf(Math.round(t.k))} de ${nf(M.kcal)} kcal**, proteína **${Math.round(t.p)} de ${M.p} g**, água ${nf((d.agua || 0) / 1000, 1)} de ${nf((M.agua || 0) / 1000, 1)} L.\n${av}` };
+}
+
 // aplica a ação (guarda uma cópia do dia para "desfazer")
 let CV_DESFAZ = [];
 function cvAplica(a) {
@@ -3059,7 +3112,7 @@ function cvDesfaz() {
   S.dias[u.dia] = u.antes; save(u.dia); if (u.cfg) { S.plano = u.cfg.plano; S.metas = u.cfg.metas; save(); try { planoDoPerfil(); } catch (e) {} } try { render(); } catch (e) {}
   return 'Pronto, desfiz a última mudança. ' + cvResumoDia(u.dia);
 }
-window.__cv = { cvInfoAlimento, cvMudanca, cvPlanoPedido, cvRebalPlano, CV_MK, cvCarregaMercado, cvBusca, cvAjuste, cvCorrige, cvInterpreta, cvPergunta, cvFood, cvAplica, cvDesfaz };
+window.__cv = { cvBriefing, cvComplementos, cvInfoAlimento, cvMudanca, cvPlanoPedido, cvRebalPlano, CV_MK, cvCarregaMercado, cvBusca, cvAjuste, cvCorrige, cvInterpreta, cvPergunta, cvFood, cvAplica, cvDesfaz };
 
 try { setTimeout(cvCarregaMercado, 4000); } catch (e) {}
 
@@ -3246,7 +3299,7 @@ window.__ia = function (ev) {
   chatRender();
 };
 function chatRolar() { const l = document.getElementById('chLista'); if (l) l.scrollTop = l.scrollHeight; }
-function chatAbrir() { CHAT.aberto = true; chatLe(); try { const pr = cvCarregaMercado(); if (pr) pr.then(() => chatRender()); } catch (e) {} CHAT.msgs.forEach(m => { if (m.role === 'acao' && m.acao.estado === 'pendente') m.acao.estado = 'cancelado'; }); CHAT.msgs = CHAT.msgs.filter(m => !m.id); document.getElementById('chat').hidden = false; window.nativo({ t: 'ia_estado' }); chatNuvemEstado(); chatRender(); }
+function chatAbrir() { CHAT.aberto = true; chatLe(); try { const pr = cvCarregaMercado(); if (pr) pr.then(() => chatRender()); } catch (e) {} CHAT.msgs.forEach(m => { if (m.role === 'acao' && m.acao.estado === 'pendente') m.acao.estado = 'cancelado'; }); CHAT.msgs = CHAT.msgs.filter(m => !m.id); document.getElementById('chat').hidden = false; try { const bf = cvBriefing(); if (bf && !CHAT.msgs.some(m => m.brief === bf.chave)) { CHAT.msgs.push({ role: 'assistant', content: bf.texto, t: Date.now(), local: true, nuvem: true, brief: bf.chave }); chatGrava(); } } catch (e) {} window.nativo({ t: 'ia_estado' }); chatNuvemEstado(); chatRender(); }
 function chatFechar() { CHAT.aberto = false; document.getElementById('chat').hidden = true; }
 function chatHora(t) { const d = new Date(t || Date.now()); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function chatNuvemEstado() {
@@ -3287,6 +3340,8 @@ function chatAcaoHTML(m, idx) {
   if (a.tirarPlano) a.tirarPlano.forEach(r => { h += `<div class="ch-it">Tirar ${esc(r.n.replace(/\s*\(.*\)$/, '').toLowerCase())} do ${esc(cvSlotNome(r.slot).toLowerCase())} de hoje (−${nf(r.k)} kcal)</div>`; });
   if (a.mudanca) h += chatMudancaHTML(a.mudanca, a.dia);
   if (a.remover) a.remover.forEach(r => { h += `<div class="ch-it">🗑️ Tirar ${esc(r.n.replace(/\s*\(.*\)$/, ''))} (${nf(r.q)} ${esc(r.u)}) do ${esc(cvSlotNome(r.slot))}</div>`; });
+  let cps = []; try { cps = cvComplementos(a); } catch (e) {}
+  cps.forEach(c => { h += `<div class="ch-comp"><span class="small">${c.tam ? 'Qual tamanho?' : esc(c.p)}</span><div class="ch-comp-b">${(c.tam || []).map(([r, g]) => `<button class="chip" data-tam="${c.j}:${g}">${esc(r)}</button>`).join('')}${c.tam && c.ops.length ? `</div><span class="small">${esc(c.p)}</span><div class="ch-comp-b">` : ''}${c.ops.map(o => `<button class="chip" data-comp="${c.j}" data-rot="${esc(o.rot)}" data-frase="${esc(o.frase)}">+ ${esc(o.rot)}</button>`).join('')}</div></div>`; });
   const tot = (a.itens || []).filter(x => x.achou).reduce((s, x) => s + kc(x), 0);
   h += `${tot ? `<div class="small muted">Total: ${Math.round(tot)} kcal${a.dia !== ymd(new Date()) ? ' · ontem' : ''}</div>` : ''}<div class="row" style="gap:8px"><button class="btn sm" data-ok>Confirmar</button><button class="btn ghost sm" data-nao>Cancelar</button></div></div>`;
   return h;
@@ -3373,6 +3428,8 @@ function chatRender() {
     const sl = card.querySelector('[data-slot]'); if (sl) sl.onchange = () => { a.slot = sl.value; chatGrava(); };
     card.querySelectorAll('[data-alt]').forEach(s => s.onchange = () => { const x = a.itens[+s.dataset.alt]; const f = cvFood(s.value); x.id = s.value; x.q = x.it ? cvQtd(f, x.it) : (f.u === 'g' ? 100 : 1); chatGrava(); chatRender(); });
     card.querySelectorAll('[data-q]').forEach(inp => inp.oninput = () => { const x = a.itens[+inp.dataset.q]; x.q = parseFloat(String(inp.value).replace(',', '.')) || 0; const k = card.querySelector('[data-k="' + inp.dataset.q + '"]'); if (k) k.textContent = (x.q ? cvEntry(x.id, x.q).k : 0) + ' kcal'; chatGrava(); });
+    card.querySelectorAll('[data-comp]').forEach(b => b.onclick = () => { if (cvAddComplemento(a, +b.dataset.comp, b.dataset.rot, b.dataset.frase)) { chatGrava(); chatRender(); } });
+    card.querySelectorAll('[data-tam]').forEach(b => b.onclick = () => { const [j, g] = b.dataset.tam.split(':').map(Number); const x = a.itens[j]; if (x) { const f = cvFood(x.id); x.q = f && f.u === 'g' ? g : x.q; a.compUsado = a.compUsado || {}; a.compUsado[j + 'tam'] = 1; chatGrava(); chatRender(); } });
     card.querySelector('[data-ok]').onclick = () => chatConfirma(a);
     card.querySelector('[data-nao]').onclick = () => { a.estado = 'cancelado'; chatGrava(); chatRender(); };
   });
@@ -3417,6 +3474,11 @@ function chatEnviar(txt) {
     let aj = null; try { aj = cvAjuste(txt, pend); } catch (e) {}
     if (aj && aj.confirma) { const todos = CHAT.msgs.filter(m => m.role === 'acao' && m.acao.estado === 'pendente').map(m => m.acao); if (todos.length > 1 && todos.every(x => x.mudanca)) { const fs = []; todos.forEach(x => { fs.push(...cvAplica(x)); x.estado = 'feito'; }); chatDiz('Feito ✅ ' + fs.join('; ') + '.\n\nSe errei, é só dizer "desfaz".'); return; } chatConfirma(pend); return; }
     if (aj && aj.cancela) { pend.estado = 'cancelado'; chatDiz('Ok, cancelei.'); return; }
+    if (!aj && pend.itens && pend.itens.length && !pend.mudanca && /^(com|tinha|teve|e|mais|tambem|junto com|\+)\s+\S/.test(norm(txt))) { // "com granola" completa o cartão aberto
+      let b = null; try { b = cvInterpreta('comi ' + norm(txt).replace(/^(com|tinha|teve|e|mais|tambem|junto com|\+)\s+/, '')); } catch (e) {}
+      const novos = (b && b.itens || []).filter(x => x.achou);
+      if (novos.length && novos.length === (b.itens || []).length) { pend.itens.push(...novos); const i = CHAT.msgs.findIndex(m => m.acao === pend); const [cm] = CHAT.msgs.splice(i, 1); CHAT.msgs.push({ role: 'assistant', content: 'Coloquei junto: ' + novos.map(x => x.nome).join(', ') + '.', t: Date.now(), local: true }); cm.t = Date.now(); CHAT.msgs.push(cm); chatGrava(); chatRender(); return; }
+    }
     if (aj && aj.mudou) { const i = CHAT.msgs.findIndex(m => m.acao === pend); const [cm] = CHAT.msgs.splice(i, 1); CHAT.msgs.push({ role: 'assistant', content: 'Certo, ajustei (' + aj.mudou.join('; ') + ').', t: Date.now(), local: true }); cm.t = Date.now(); CHAT.msgs.push(cm); chatGrava(); chatRender(); return; }
   }
   { const op = chatOpcaoPorTexto(txt); if (op) { chatEscolheOpcao(op.g, op.o); return; } }
@@ -3566,4 +3628,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612082323" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612090248" defer></script></body></html>
