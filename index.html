@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612091619"></script><script>
+<script src="ponte.js?v=1.1.1-202612091703"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -773,6 +773,77 @@ details.saiba summary::-webkit-details-marker{display:none}
 .jc-b i{font-style:normal;font-size:.74rem;font-weight:700;padding:3px 8px;border-radius:999px;margin-right:auto}
 .jc-ok{background:rgba(0,174,157,.14);color:#00806f}
 .jc-dif{background:var(--surface-2);color:var(--muted)}
+
+/* ===== Telas de fora (João aprovou 2026-12-09): Evolução, Treino, Compras, Plano =====
+   Regra: o bloco escuro (teal) fica só na Hoje. Nas outras abas o resumo vira um cabeçalho claro,
+   com o número principal em teal. Listas no estilo iOS (agrupadas), menos caixas dentro de caixas. */
+:root{--t-sec:.78rem;--t-corpo:.94rem;--t-tit:1.06rem;--t-num:2.6rem;--esp:16px;--raio:20px}
+
+/* 1) resumo das abas secundárias: claro, número grande em teal */
+.view:not(#v-hoje) .card.hero.hero-s{background:var(--surface)!important;color:var(--ink);border-radius:var(--raio)!important;padding:18px var(--esp) 14px!important;box-shadow:0 1px 2px rgba(0,54,65,.06),0 6px 20px rgba(0,54,65,.06)!important;border:0!important}
+.view:not(#v-hoje) .hero-s .hstats>.hs:first-child{border-bottom:1px solid var(--line)!important}
+.view:not(#v-hoje) .hero-s .hstats>.hs:first-child b{color:var(--accent);font-size:var(--t-num)!important}
+.view:not(#v-hoje) .hero-s .hs b{color:var(--ink)}
+.view:not(#v-hoje) .hero-s .hs b small{color:var(--muted);opacity:1}
+.view:not(#v-hoje) .hero-s .hs span{color:var(--muted)!important}
+.view:not(#v-hoje) .hero-s .hs em{color:var(--brand-2)!important}
+.view:not(#v-hoje) .hero-s .hbar{background:var(--surface-2)!important}
+.view:not(#v-hoje) .hero-s .hbar i{background:var(--brand-2)!important}
+.view:not(#v-hoje) .hero-s .hacts{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.view:not(#v-hoje) .hero-s .hacts .btn{background:var(--surface-2)!important;color:var(--accent)!important;border:0!important;justify-content:center;font-size:.84rem;padding:11px 8px!important}
+.view:not(#v-hoje) .hero-s .hacts .btn:first-child{background:var(--accent)!important;color:var(--on-accent)!important}
+
+/* 2) cartões: título único, sem caixa cinza dentro */
+.card{border-radius:var(--raio)!important;gap:10px!important}
+.card>h2,.card>.row.between>h2,.card>.eyebrow{font-size:var(--t-tit)!important;font-weight:700!important;letter-spacing:-.01em;margin:0}
+.verdict.wait{background:transparent!important;padding:0!important;border:0!important}
+.verdict.wait b.big{font-size:var(--t-corpo)!important;font-weight:600}
+.verdict.wait span{font-size:.86rem}
+details.saiba summary{font-size:var(--t-sec)!important;color:var(--muted)!important;font-weight:600}
+.bignum{font-size:1.9rem!important;font-weight:800;letter-spacing:-.03em;color:var(--accent)}
+.empty{padding:6px 0!important;text-align:left!important;color:var(--muted)}
+.empty span.small{display:none}
+
+/* 3) tabela de semanas: sem cabeçalho em caixa alta gritando */
+.tablewrap th{text-transform:none!important;letter-spacing:0!important;font-size:var(--t-sec)!important;font-weight:600;color:var(--muted)}
+
+/* 4) campos + botão: mesma altura, botão compacto */
+.vrow{gap:8px!important;align-items:stretch}
+.vrow .search{min-height:44px;border-radius:12px;background:var(--surface-2);border:0}
+.vrow .btn{min-height:44px;border-radius:12px}
+
+/* 5) navegação de dia do Treino: pílula central */
+.view>.row.between:has(#tPrev){background:var(--surface);border-radius:999px;padding:4px;box-shadow:0 1px 2px rgba(0,54,65,.06)}
+#tPrev,#tNext{width:36px;height:36px;font-size:1.2rem;color:var(--accent)}
+
+/* 6) Compras: lista agrupada estilo iOS, quantidade em destaque à direita */
+#compras .eyebrow{font-size:var(--t-sec)!important;text-transform:uppercase!important;letter-spacing:.06em!important;color:var(--muted)!important;font-weight:700!important;margin-top:8px}
+#compras .shop{background:var(--bg);border-radius:14px;padding:0 12px}
+#compras .shop li{border-top:1px solid var(--line);padding:12px 0!important}
+#compras .shop li:first-child{border-top:0}
+#compras .shop .q{font-weight:700;color:var(--accent);white-space:nowrap}
+#compras .shop input{width:24px!important;height:24px!important}
+
+/* 7) Plano: cada refeição vira linha limpa; "Mudar conversando" vira link discreto */
+.meals.plano .meal{border-radius:var(--raio)!important}
+.meals.plano .pm-it{color:var(--muted)}
+.meals.plano .pm-coach{background:transparent!important;color:var(--accent)!important;padding:4px 0!important;font-weight:700;margin:2px 0 0 14px!important;border:0!important}
+.meals.plano .pm-coach::before{content:"💬 ";filter:grayscale(1);opacity:.7}
+.seg.subnav button{font-size:.8rem!important;white-space:nowrap}
+
+
+/* 9) Compras: o resumo repetia "7 dias" (já está no seletor) e "5 seções"; fica só o carrinho + barra */
+#v-compras .hero-s .hstats>.hs:not(:first-child){display:none}
+#v-compras .hero-s .hstats>.hs:first-child{border-bottom:0!important;margin-bottom:0;padding-bottom:4px}
+
+/* ajustes */
+.view:not(#v-hoje) .hero-s .hacts{display:flex!important;flex-wrap:wrap}
+.view:not(#v-hoje) .hero-s .hacts .btn{flex:1 1 auto;white-space:nowrap}
+.meals.plano .pm-it{padding-bottom:4px!important}
+.meals.plano .pm-coach{margin-bottom:10px!important}
+.card .empty{text-align:left!important}
+/* barra de abas um pouco mais opaca: no Safari o texto de trás aparecia demais */
+.tabs{background:color-mix(in srgb,var(--surface) 94%,transparent)!important}
 </style>
 
 <div class="app" id="app">
@@ -3231,6 +3302,7 @@ function cvEscala(itens, fator) {
 // "coloca o que falta no jantar", "joga a sobra pra janta", "recalcula o dia"
 function cvSobraPedido(txt) {
   const t = cvNorm(txt);
+  if (/\b(todo dia|todos os dias|plano|cardapio|a partir de hoje|pra sempre|para sempre)\b/.test(t)) return null; // mudança de cardápio, não sobra de hoje
   if (!/\b(coloc\w*|jog\w*|pass\w*|mand\w*|bot\w*|recalcul\w*|redistribu\w*|ajust\w*|divid\w*|tir\w*)\b/.test(t) || !/\b(falta|faltando|sobr\w*|resto|restante|diferenca|recalcul\w*|redistribu\w*|dia)\b/.test(t)) return null;
   const sls = CV_SLOT_RE.filter(([, re]) => re.test(t)).map(([id]) => id);
   return { dia: cvDia(t), slots: sls };
@@ -3641,6 +3713,11 @@ async function chatNuvem(txt, reserva, sugLocal, semCmd) {
     const ops = (r.opcoes || []).map(o => { const its = (o.itens || []).map(x => { const f = cvFoodX(String(x.id || '')); const q = +x.quantidade || +x.gramas || 0; if (!f || !(q > 0)) return null; return { id: f.id || x.id, q: f.u === 'g' ? Math.round(q / 5) * 5 : Math.max(0.5, Math.round(q * 2) / 2) }; }).filter(Boolean);
       if (!its.length) return null; const es = its.map(x => cvEntryX(x.id, x.q)).filter(Boolean); const sm = sum(es);
       return { titulo: String(o.titulo || 'Opção').slice(0, 60), itens: its, k: sm.k, p: sm.p, nomes: es.map(e => { const nn = e.n.replace(/\s*\(.*\)$/, '').split(',')[0]; return e.u === 'g' ? nn + ' ' + nf(e.q) + ' g' : nf(e.q) + '× ' + nn; }), slot: SLOTS.some(s => s.id === o.refeicao) ? o.refeicao : null }; }).filter(Boolean).slice(0, 3);
+    if (ops.length && !semCmd && !n && /\b(todo dia|todos os dias|plano|cardapio|a partir de hoje|daqui pra frente|pra sempre|para sempre)\b/.test(norm(txt)) && !/\?\s*$/.test(txt)) { // pediu para mudar o cardápio e a IA só deu opções: vira o cartão de mudança com a primeira
+      const sl = ops[0].slot || (typeof cvAcharSlot === 'function' && cvAcharSlot(norm(txt))) || null; let mm = null;
+      try { if (sl) mm = cvMudanca({ tipo: 'plano', refeicao: sl, itens: ops[0].itens.map(x => ({ id: x.id, quantidade: x.q })), motivo: 'Você pediu: ' + txt.slice(0, 120) }); } catch (e) {}
+      if (mm) { CHAT.msgs.push({ role: 'acao', acao: { tipo: 'acao', dia: ymd(new Date()), mudanca: mm, estado: 'pendente', daIA: 'mudanca' }, t: Date.now() }); n++; }
+    }
     if (ops.length) CHAT.msgs.push({ role: 'sug', sug: { tipo: 'sugestao', ia: true, dia: ymd(new Date()), slot: ops[0].slot || cvSlotHora(), texto: '', opcoes: ops }, t: Date.now() });
     else if (sugLocal && !n && sugLocal.opcoes && sugLocal.opcoes.length) CHAT.msgs.push({ role: 'sug', sug: Object.assign({}, sugLocal, { texto: '' }), t: Date.now() }); // pediu o que comer e a IA só escreveu: mostra as opções do app
     m.chips = (r.perguntas || []).map(x => String(x).slice(0, 60)).filter(Boolean).slice(0, 3);
@@ -3717,4 +3794,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612091619" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612091703" defer></script></body></html>
