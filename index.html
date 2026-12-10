@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612101610"></script><script>
+<script src="ponte.js?v=1.1.1-202612101713"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -2863,6 +2863,7 @@ function cvInterpreta(txt) {
   if (/\b(opcao|opcoes|sugest\w*|ideia|ideias|me da|me de|me manda|monta\w*|piada|conta uma|ajuda|dor|doi|doendo|sinto|culpad\w*|ansios\w*|tontura|alergi\w*|intoleran\w*|nao gosto|odeio|detesto|sempre|todo dia|todos os dias|semana que vem|amanha)\b/.test(t0) && !/\b(comi|almocei|jantei|lanchei|tomei|bebi)\b/.test(t0)) return null;
   // hipótese ou vontade ("poderíamos adicionar um bombom né", "queria um doce"): conversa, não registro
   if ((/^(poderiamos|podiamos|podemos|poderia|daria pra|da pra|sera que|seria|gostaria|vamos|bora|queria|to com vontade|estou com vontade)\b/.test(t0) || /\bne\s*$/.test(t0)) && !/\b(comi|almocei|jantei|lanchei|tomei|bebi|registr\w*|anot\w*)\b/.test(t0)) return null;
+  t0 = t0.replace(/\b(a )?metade (de|do|da|dum|duma|de um|de uma)( um| uma| o| a| meu| minha)? /g, 'meio ').replace(/(^|\s)1\/2 /g, '$1meio '); // "comi metade do cascão"
   t0 = t0.replace(/\b(cascao|cascoes)( de (sorvete|gelato))?( d[ao] borelli)?\b/g, 'cascao').replace(/\bcasquinhas?( de (sorvete|gelato))? d[ao] borelli\b/g, 'cascao').replace(/\b(sorvete|gelato) d[ao] borelli\b/g, 'sorvete'); // "cascão de sorvete do Borelli"
   t0 = t0.replace(/\b(acabei de|acabo de|terminei de) (comer|tomar|beber|almocar|jantar|lanchar)\b/g, (x, a, v) => ({ comer: 'comi', tomar: 'tomei', beber: 'bebi', almocar: 'almocei', jantar: 'jantei', lanchar: 'lanchei' })[v]); // "acabei de tomar um whey"
   t0 = t0.replace(/,?\s*\b(esqueci de (marcar|anotar|registrar|colocar|por)( aqui)?|tinha esquecido|que eu esqueci|acho que|tipo assim|viu|hein)\b,?/g, ' ').replace(/\bne\b,?/g, ' ').replace(/\s+/g, ' ').trim(); // muletas: "comi 2 ovos né, esqueci de marcar"
@@ -2970,6 +2971,8 @@ function cvAjuste(txt, a) {
   if (/^(nao|cancela|cancelar|esquece|deixa|deixa pra la|errado)$/.test(t)) return { cancela: true };
   const itens = (a.itens || []).filter(x => x.achou);
   const slot = cvAcharSlot(t); let mudou = [];
+  { const fr = /^(comi |foi |era |na verdade |mas )?(so |apenas )?(a )?(metade|meio|meia)( dele| dela| disso| so)?$/.test(t) ? 0.5 : /^(comi |foi )?(so )?(um terco|1\/3)$/.test(t) ? 1 / 3 : null; // "comi metade" com o cartão aberto
+    if (fr && itens.length) { itens.forEach(x => { const f = cvFood(x.id); x.q = f ? cvQtdRedonda(f, x.q * fr) : x.q * fr; mudou.push(cvFood(x.id).n.replace(/\s*\(.*\)$/, '').split(',')[0] + ' ' + (cvFood(x.id).u === 'g' ? nf(x.q) + ' g' : nf(x.q, x.q % 1 ? 1 : 0) + ' un')); }); return { mudou }; } }
   const u = cvDetalhes(cvLimpaTempo(t).replace(/\b(foi|foram|era|eram|so|apenas|somente|na verdade|nao|corrige|muda|coloca|e|pra|para|eu|comi|tomei|bebi|almocei|jantei|lanchei|foi so|ta|esta)\b/g, ' ').replace(/\s+/g, ' ').trim());
   const q = u && new RegExp('^(\\d+(?:[.,]\\d+)?|' + Object.keys(CV_NUM).join('|') + ')\\s*(' + CV_UN + ')?\\b').exec(u);
   if (q && itens.length) {
@@ -3798,4 +3801,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612101610" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612101713" defer></script></body></html>
