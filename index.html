@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612101713"></script><script>
+<script src="ponte.js?v=1.1.1-202612111411"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -383,6 +383,7 @@ body #chBtn{width:36px;height:36px;border-radius:18px}
 .ch-comp{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:12px;background:rgba(0,54,65,.06)}
 .ch-comp-b{display:flex;flex-wrap:wrap;gap:6px}
 .ch-comp .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:600;color:inherit}
+.ch-foto{display:block;width:100%;max-width:200px;max-height:220px;object-fit:cover;border-radius:10px;margin:-2px 0 6px}
 
 /* ===== Visual 2 (dez/2026): mais limpo. Entra por último e só muda aparência. =====
    Ideia: fundo neutro, cartões brancos sem borda com sombra leve, um botão forte por área,
@@ -2704,7 +2705,7 @@ function cvLimpaTempo(t) { CV_SLOT_RE.forEach(([, re]) => { t = t.replace(new Re
 const CV_APELIDO = { 'x-salada': 'Cheeseburger', 'x salada': 'Cheeseburger', 'x-burguer': 'Cheeseburger', 'x burguer': 'Cheeseburger', 'x-burger': 'Cheeseburger', 'x-bacon': 'Cheeseburger', 'x bacon': 'Cheeseburger', 'x-egg': 'Cheese egg', 'x egg': 'Cheese egg', 'x-tudo': 'Cheese tudo', 'x tudo': 'Cheese tudo', 'misto quente': 'Misto-quente ou frio', 'misto': 'Misto-quente ou frio', 'cachorro quente': 'Cachorro-quente', 'hot dog': 'Cachorro-quente', salada: 'Alface e tomate', 'salada verde': 'Alface e tomate', 'coca zero': 'Refrigerante de cola diet', 'refrigerante zero': 'Refrigerante de cola diet', 'coca cola zero': 'Refrigerante de cola diet', 'coca light': 'Refrigerante de cola light', 'coca cola': 'Refrigerante de cola tradicional', guarana: 'Refrigerante de guaraná tradicional', 'guarana zero': 'Refrigerante de cola diet', torrada: 'Torrada de qualquer pão', torradas: 'Torrada de qualquer pão', 'frango cremoso': 'Frango cremoso', estrogonofe: 'Strogonoff', 'cafe preto': 'Café', 'frango grelhado': 'Frango, peito, sem pele, grelhado', 'peito de frango grelhado': 'Frango, peito, sem pele, grelhado', 'file de frango': 'Frango, peito, sem pele, grelhado', 'iogurte proteico': 'Iogurte proteico', 'iogurte proteina': 'Iogurte proteico', yopro: 'Iogurte proteico', pao: 'Pão francês', ovos: 'Ovo inteiro cozido', ovo: 'Ovo inteiro cozido', 'ovo frito': 'Ovo, de galinha, inteiro, frito', 'ovos mexidos': 'Ovo, de galinha, inteiro, frito', arroz: 'Arroz branco cozido', feijao: 'Feijão carioca cozido', frango: 'Frango (peito sem pele) cozido', 'carne moida': 'Carne moída (patinho) cozida', batata: 'Batata inglesa cozida', cafe: 'Café, infusão 10%', leite: 'Leite de vaca integral', 'cafe com leite': 'Café com leite', 'pao com ovo': 'Pão francês', whey: 'Whey', banana: 'Banana prata', maca: 'Maçã fuji', 'pao de forma': 'Pão de forma integral', queijo: 'Queijo minas frescal', iogurte: 'Iogurte proteico', aveia: 'Aveia em flocos', rap10: 'Rap10 integral', macarrao: 'Macarrão cru', bife: 'Carne, bovina, miolo de alcatra, sem gordura, grelhado', carne: 'Carne, bovina, miolo de alcatra, sem gordura, grelhado', 'pao de queijo': 'Pão, de queijo, assado', cuscuz: 'Cuscuz, de milho, cozido', hamburguer: 'Hambúrguer, bovino, grelhado', coxinha: 'Coxinha de frango, frita', presunto: 'Presunto, sem capa de gordura', 'ovo cozido': 'Ovo inteiro cozido', refrigerante: 'Refrigerante, tipo cola', coca: 'Refrigerante, tipo cola' };
 // peso de 1 unidade (g) quando a pessoa diz só o número ("2 ovos", "1 bife") e o alimento da tabela é por 100 g
 const CV_PESO_UN = [[/^ovo/, 50], [/^pao de queijo/, 40], [/^pao/, 50], [/^bife|^file/, 120], [/^banana/, 80], [/^maca/, 130], [/^laranja|^tangerina|^mexerica/, 150], [/^pizza/, 110], [/^pastel/, 80], [/^coxinha|^esfiha|^esfirra|^salgado|^kibe|^quibe/, 80], [/^hamburguer/, 120], [/^tapioca/, 80], [/^iogurte/, 170], [/^bolo/, 60], [/^torrada/, 12], [/^manteiga|^margarina|^requeijao/, 10], [/^queijo/, 30], [/^presunto|^peito de peru/, 15], [/^acai/, 300], [/^chocolate/, 25], [/^tapioca/, 80], [/^biscoito|^bolacha/, 7], [/^cuscuz/, 120], [/^refrigerante|^coca|^suco/, 350], [/^cafe|^leite|^cha\b/, 150], [/^sanduiche|^misto/, 150], [/^batata/, 150], [/^coxa|^sobrecoxa/, 100], [/^bombo/, 20], [/^brigadeiro|^beijinho|^pacoca|^pe de moleque/, 20], [/^trufa/, 30], [/^barra|^barrinha/, 25], [/^goiabada/, 30], [/^sorvete/, 70]];
-function cvPesoUn(nome) { const n = cvNorm(nome); const m = CV_PESO_UN.find(([r]) => r.test(n)); return m ? m[1] : null; }
+function cvPesoUn(nome) { const n = cvPlural(cvNorm(nome)); const m = CV_PESO_UN.find(([r]) => r.test(n)); return m ? m[1] : null; }
 // correção de erro de digitação: troca palavras que não existem na base pela mais parecida
 let CV_VOC = null;
 function cvVocab() {
@@ -2767,8 +2768,9 @@ function cvBuscaMercado(n) {
   out.sort((a, b) => (b[1] - a[1]) || (pen(a[2]) - pen(b[2])) || ((prot && /prote|\bpro\b|whey/.test(b[2]) ? 1 : 0) - (prot && /prote|\bpro\b|whey/.test(a[2]) ? 1 : 0)) || (a[0].ord - b[0].ord));
   return out.slice(0, 8).map(x => x[0]);
 }
+function cvPlural(t) { return String(t).replace(/\b(\w+?)(aes|oes)\b/g, (m, a) => /^(opc|porc|refeic|sugest|calor)$/.test(a) ? m : a + 'ao').replace(/\b(\w+?)eses\b/g, '$1es'); } // pães -> pão, limões -> limão, franceses -> frances
 function cvBusca(nome) {
-  nome = cvCorrige(cvNorm(nome));
+  nome = cvCorrige(cvPlural(cvNorm(nome)));
   const n0 = cvNorm(nome).replace(/^(o|a|os|as|um|uma|uns|umas|de|do|da)\s+/, '').trim(); if (!n0) return [];
   const temMarca = n0.split(' ').some(w => w.length >= 3 && cvEhMarca(w));
   const mk = cvBuscaMercado(n0);
@@ -2830,7 +2832,7 @@ function cvDetalhes(t) {
 function cvSepara(t) { t = cvDetalhes(t); const J = ['cafe com leite']; J.forEach(j => { t = t.split(j).join(j.replace(/ /g, 'zqz')); }); return t.split(/\s*(?:,|\+|\be\b|\bmais\b|\bcom\b|\bjunto com\b)\s*/).map(s => s.replace(/zqz/g, ' ').trim()).filter(Boolean); }
 function cvQuebra(it) {
   const m = cvMontaItem(it); if (!m.achou || m.forte) return [m];
-  const ws = cvCorrige(cvNorm(it.nome)).split(' ').filter(w => !STOP.has(w)); if (ws.length < 2) return [m];
+  const ws = cvCorrige(cvPlural(cvNorm(it.nome))).split(' ').filter(w => !STOP.has(w)); if (ws.length < 2) return [m];
   const out = []; let i = 0, primeiro = true;
   while (i < ws.length) {
     let ok = null;
@@ -2841,7 +2843,7 @@ function cvQuebra(it) {
 }
 function cvMontaItem(it) {
   const alts = cvBusca(it.nome); if (!alts.length) return { texto: it.texto, nome: it.nome, achou: false };
-  const f = alts[0]; const ws = cvCorrige(cvNorm(it.nome)).split(' ').filter(w => w.length > 2 && !STOP.has(w)).map(w => w.length > 4 ? w.slice(0, -1) : w.replace(/s$/, ''));
+  const f = alts[0]; const ws = cvCorrige(cvPlural(cvNorm(it.nome))).split(' ').filter(w => w.length > 2 && !STOP.has(w)).map(w => w.length > 4 ? w.slice(0, -1) : w.replace(/s$/, ''));
   const forte = !!alts.ap || !!alts.mk || (ws.length > 0 && ws.every(w => norm(f.n).includes(w)));
   return { texto: it.texto, nome: it.nome, achou: true, forte, it, id: f.id, q: cvQtd(f, it), alts: alts.map(a => a.id) };
 }
@@ -2877,7 +2879,7 @@ function cvInterpreta(txt) {
     if (itens.length) return { tipo: 'acao', dia: hoje, slot, itens, agua: 0 };
   }
   // "comi o do plano (no almoço)": registra a refeição do cardápio
-  if (/\b(comi|almocei|jantei|tomei|lanchei|segui|fiz|foi|era)\b.*\b(d?o plano|d?o cardapio|plano todo)\b/.test(t0) || /^(o )?do plano\b/.test(t0)) {
+  if (/\b(comi|almocei|jantei|tomei|lanchei|segui|fiz|foi|era)\b.*\b(d?o plano|d?o cardapio|plano todo|meio plano|meio cardapio)\b/.test(t0) || /^(o )?do plano\b/.test(t0)) {
     const slot = cvAcharSlot(t0) || cvSlotHora();
     const fr = /\b(metade|meio|meia)\b/.test(t0) ? 0.5 : /\b(um terco|1\/3)\b/.test(t0) ? 1 / 3 : /\b(dois tercos|2\/3)\b/.test(t0) ? 2 / 3 : /\b(o dobro|dobro|dobrado)\b/.test(t0) ? 2 : 1; // "comi só metade do almoço do plano"
     const itens = (planoDe(d, slot) || []).map(([id, q]) => { const f = cvFoodX(id); if (!f) return null; const qq = fr === 1 ? q : cvQtdRedonda(f, q * fr); return { texto: f.n, nome: f.n, achou: true, forte: true, id, q: qq, alts: [id] }; }).filter(Boolean);
@@ -3003,11 +3005,12 @@ function cvPerguntaExata(txt) { // números do dia e metas: resposta exata na ho
       if (/^agua/.test(k)) return `Água: ${nf((d.agua || 0) / 1000, 1)} de ${nf((M.agua || 0) / 1000, 1)} L hoje, faltam ${nf(Math.max(0, (M.agua || 0) - (d.agua || 0)) / 1000, 1)} L.`;
       return cvResumoDia(dia); } }
   if (/\bquant[oa]s? (calorias|kcal|proteinas?) (eu )?(ja )?(comi|consumi|ingeri|registrei)\b/.test(t)) return cvResumoDia(cvDia(t));
-  if (/\bquant[oa]s? (calorias|kcal|proteinas?|carbo\w*|gorduras?|agua) (eu )?(devo|tenho que|preciso|posso) (comer|consumir|ingerir|beber|tomar)|\b(qual|quais) (e |sao )?(a |as )?minhas? metas?\b/.test(t)) { const M = metasDia(cvDia(t)); return `Suas metas por dia: ${nf(M.kcal)} kcal, ${M.p} g de proteína, ${M.c} g de carbo, ${M.g} g de gordura e ${nf((M.agua || 0) / 1000, 1)} L de água. Dá para mudar em Plano > Metas, ou me pedir aqui.`; }
+  if (/\bquant[oa]s? (?:de )?(calorias|kcal|proteinas?|carbo\w*|gorduras?|agua) (?:por dia )?(eu )?(devo|tenho que|preciso|posso) (comer|consumir|ingerir|beber|tomar)|\b(qual|quais) (e |sao )?(a |as )?minhas? metas?\b/.test(t)) { const M = metasDia(cvDia(t)); return `Suas metas por dia: ${nf(M.kcal)} kcal, ${M.p} g de proteína, ${M.c} g de carbo, ${M.g} g de gordura e ${nf((M.agua || 0) / 1000, 1)} L de água. Dá para mudar em Plano > Metas, ou me pedir aqui.`; }
   return null;
 }
 function cvPergunta(txt) {
   const t = cvNorm(txt);
+  if (/^(ajuda|help|socorro|me ajuda|como (isso )?funciona|como (te )?uso|como usar|o que (voce|vc) (faz|sabe fazer|consegue fazer))\b/.test(t) && t.split(' ').length <= 6) return 'Posso te ajudar assim:\n- Registrar: "comi 2 ovos e 1 pão no café", "bebi 500 ml de água", "pesei 79,5"\n- Foto: toque na câmera e fotografe o prato (ou o código de barras) que eu monto o registro\n- Planejar: "o que como no jantar?", "quanto falta hoje?"\n- Ajustar: "troca o arroz do almoço por batata", "coloca o que falta no jantar"\n- Tirar dúvidas de dieta e treino\n\nTudo que eu registro ou mudo aparece num cartão para você confirmar.';
   if (/^(oi|ola|opa|e ai|eai|bom dia|boa tarde|boa noite|hey|salve)\b/.test(t) && t.split(' ').length <= 4) return 'Oi! Me conta o que você comeu, bebeu ou pesou, que eu registro. Ex.: "comi 2 ovos no café". Também respondo "quanto falta hoje?".';
   if (/^(obrigad[oa]|valeu|vlw|brigad[oa]|show|top|massa|otimo|legal|perfeito)\b/.test(t) && t.split(' ').length <= 4) return 'De nada! 💪';
   { const r = cvPerguntaExata(txt); if (r) return r; }
@@ -3558,8 +3561,8 @@ function chatRender() {
   const sug = ['Comi 2 ovos e 1 pão no café', 'O que como no jantar?', 'Bebi 500 ml de água', 'Quanto falta hoje?', 'Troca o arroz do almoço por batata', 'O que eu comi hoje?'];
   const txtAntigo = (document.getElementById('chTxt') || {}).value || '';
   box.innerHTML = `${chatBaixarHTML(E)}${chatMemHTML()}<div id="chLista" class="ch-lista">${CHAT.msgs.length ? '' : `<div class="ch-msg ia">Oi! Me conta o que você comeu, bebeu ou pesou, que eu registro. Também troco e tiro alimentos e respondo quanto falta. Pode usar o microfone do teclado.${CV_MK.lista.length ? '\n\nConheço ' + nf(CV_MK.lista.length) + ' produtos de mercado com marca (ex.: "comi um iogurte Danone").' : ''}<span class="ch-h">${chatHora()}</span></div><div class="ch-sug">${sug.map(s => `<button class="btn ghost sm" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
-      ${CHAT.msgs.map((m, i) => m.role === 'acao' ? chatAcaoHTML(m, i) : m.role === 'sug' ? chatSugHTML(m, i) : m.role === 'chk' ? chatChkHTML(m, i) : m.role === 'sobra' ? chatSobraMsgHTML(m, i) : `<div class="ch-msg ${m.role === 'user' ? 'eu' : 'ia'}${m.nuvem ? ' nv' : ''}" ${i === CHAT.msgs.length - 1 && m.id ? 'id="chUlt"' : ''}>${m.nuvem ? chatMD(m.content || '') : esc(m.content || '')}${m.mem ? `<span class="ch-memo">🧠 Anotei: ${esc(m.mem.join(' '))}</span>` : ''}${m.id && !m.content ? '<span class="ch-dig">digitando…</span>' : ''}<span class="ch-h">${chatHora(m.t)}</span></div>`).join('')}</div>
-    ${chatChipsHTML()}${chatAtalhosHTML()}<div class="ch-barra"><label class="ch-cam" for="chCod" aria-label="Ler código de barras" title="Ler código de barras"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></label><input type="file" id="chCod" accept="image/*" capture="environment" hidden><textarea id="chTxt" rows="1" placeholder="Mensagem" ${CHAT.gerando ? 'disabled' : ''}></textarea>
+      ${CHAT.msgs.map((m, i) => m.role === 'acao' ? chatAcaoHTML(m, i) : m.role === 'sug' ? chatSugHTML(m, i) : m.role === 'chk' ? chatChkHTML(m, i) : m.role === 'sobra' ? chatSobraMsgHTML(m, i) : `<div class="ch-msg ${m.role === 'user' ? 'eu' : 'ia'}${m.nuvem ? ' nv' : ''}" ${i === CHAT.msgs.length - 1 && m.id ? 'id="chUlt"' : ''}>${m.foto && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.foto) ? `<img class="ch-foto" src="${m.foto}" alt="">` : ''}${m.nuvem ? chatMD(m.content || '') : esc(m.content || '')}${m.mem ? `<span class="ch-memo">🧠 Anotei: ${esc(m.mem.join(' '))}</span>` : ''}${m.id && !m.content ? '<span class="ch-dig">digitando…</span>' : ''}<span class="ch-h">${chatHora(m.t)}</span></div>`).join('')}</div>
+    ${chatChipsHTML()}${chatAtalhosHTML()}<div class="ch-barra"><label class="ch-cam" for="chCod" aria-label="Foto do prato ou código de barras" title="Foto do prato ou código de barras"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></label><input type="file" id="chCod" accept="image/*" hidden><textarea id="chTxt" rows="1" placeholder="Mensagem" ${CHAT.gerando ? 'disabled' : ''}></textarea>
       ${CHAT.gerando ? '<button class="ch-env" id="chParar" aria-label="Parar">■</button>' : '<button class="ch-env" id="chEnviar" aria-label="Enviar"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button>'}</div>`;
   const ta = box.querySelector('#chTxt'); ta.value = txtAntigo;
   ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; });
@@ -3586,7 +3589,7 @@ function chatRender() {
   box.querySelectorAll('[data-sugop]').forEach(x => x.onclick = () => { const [i, j] = x.dataset.sugop.split(':').map(Number); const g = CHAT.msgs[i].sug; const o = g.opcoes[j];
     chatEscolheOpcao(g, o); });
   const en = box.querySelector('#chEnviar'); if (en) en.onclick = () => chatEnviar(ta.value);
-  const cod = box.querySelector('#chCod'); if (cod) cod.onchange = () => { const f = cod.files && cod.files[0]; cod.value = ''; if (f) chatCodigo(f); };
+  const cod = box.querySelector('#chCod'); if (cod) cod.onchange = () => { const f = cod.files && cod.files[0]; cod.value = ''; if (f) chatFoto(f); };
   const pa = box.querySelector('#chParar'); if (pa) pa.onclick = () => window.nativo({ t: 'ia_parar' });
   box.querySelectorAll('[data-acao]').forEach(card => {
     const m = CHAT.msgs[+card.dataset.acao]; const a = m.acao;
@@ -3621,14 +3624,39 @@ function chatOpcaoPorTexto(txt) {
   return { g: sg, o: sg.opcoes[j] };
 }
 function chatPendente() { for (let i = CHAT.msgs.length - 1; i >= 0; i--) { const m = CHAT.msgs[i]; if (m.role === 'acao') return m.acao.estado === 'pendente' ? m.acao : null; } return null; }
-async function chatCodigo(file) {
+// Foto: reduz no aparelho (a IA não precisa de mais que ~512 px e o envio fica leve)
+function chatFotoReduz(file, lado, qual) {
+  return new Promise((ok, falha) => {
+    const u = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => { try { const k = Math.min(1, lado / Math.max(im.naturalWidth, im.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', qual)); } catch (e) { URL.revokeObjectURL(u); falha(e); } };
+    im.onerror = () => { URL.revokeObjectURL(u); falha(new Error('imagem')); }; im.src = u;
+  });
+}
+// Câmera do chat: código de barras vai para a base do mercado; foto de prato (ou rótulo) vai para o coach com IA, que monta o cartão
+async function chatFoto(file) {
+  if (CHAT.gerando) return;
   CHAT.msgs.forEach(m => { if (m.role === 'acao' && m.acao.estado === 'pendente') m.acao.estado = 'cancelado'; });
-  CHAT.msgs.push({ role: 'user', content: '📷 código de barras', t: Date.now() }); chatGrava(); chatRender();
-  let cod = null; try { if (!window.lerCodigo) { chatDiz('O leitor de código ainda está carregando. Tente de novo em alguns segundos.'); return; } cod = await window.lerCodigo(file); } catch (e) { cod = null; }
-  if (!cod) { chatDiz('Não consegui ler o código na foto. Tente mais perto, com o código reto e com luz. Se preferir, escreva os números aqui.'); return; }
-  let f = null; try { f = await cvProdutoPorCodigo(cod); } catch (e) {}
-  if (!f) { chatDiz('Li o código ' + cod + ', mas esse produto não está na base do mercado' + (navigator.onLine ? ' nem no Open Food Facts' : ' (e estou sem internet para procurar fora)') + '. Escreva o que comeu, por exemplo "comi 1 iogurte".'); return; }
-  const a = cvAcaoProduto(f); a.estado = 'pendente'; CHAT.msgs.push({ role: 'acao', acao: a, t: Date.now() }); chatGrava(); chatRender();
+  const ta = document.getElementById('chTxt'); const leg = String(ta && ta.value || '').trim(); if (ta) ta.value = '';
+  let mini = '', grande = '';
+  try { mini = await chatFotoReduz(file, 220, 0.6); } catch (e) {}
+  const um = { role: 'user', content: leg || 'Foto do prato', foto: mini, t: Date.now() }; CHAT.msgs.push(um);
+  CHAT.msgs.forEach(m => { if (m.foto && m !== um && CHAT.msgs.indexOf(m) < CHAT.msgs.length - 12) delete m.foto; }); // só as últimas fotos ficam guardadas
+  const id = 'f' + Date.now(); CHAT.msgs.push({ role: 'assistant', content: '', id, t: Date.now() }); CHAT.gerando = id; chatGrava(); chatRender();
+  const tira = () => { CHAT.gerando = null; const i = CHAT.msgs.findIndex(x => x.id === id); if (i >= 0) CHAT.msgs.splice(i, 1); };
+  let cod = null;
+  if (window.lerCodigo) { try { cod = await Promise.race([window.lerCodigo(file), new Promise(ok => setTimeout(() => ok(null), 6000))]); } catch (e) { cod = null; } }
+  if (cod) {
+    let f = null; try { f = await cvProdutoPorCodigo(cod); } catch (e) {}
+    if (f) { tira(); um.content = leg || 'Código de barras ' + cod; const a = cvAcaoProduto(f); a.estado = 'pendente'; CHAT.msgs.push({ role: 'acao', acao: a, t: Date.now() }); chatGrava(); chatRender(); return; }
+  }
+  const nuvem = !!(CHAT.nuvem && CHAT.nuvem.ligada);
+  if (!nuvem) { tira(); chatDiz(cod ? 'Li o código ' + cod + ', mas esse produto não está na base do mercado. Escreva o que comeu, por exemplo "comi 1 iogurte".' : 'Para entender foto de prato eu uso o coach com IA, que não está ligado agora. Escreva o que comeu, por exemplo "comi arroz, feijão e frango no almoço".'); return; }
+  try { grande = await chatFotoReduz(file, 512, 0.6); if (grande.length > 60000) grande = await chatFotoReduz(file, 400, 0.5); } catch (e) { grande = ''; }
+  tira();
+  if (!grande) { chatDiz('Não consegui abrir essa foto. Tente tirar de novo, ou escreva o que comeu.'); return; }
+  if (cod) um.content = (leg ? leg + ' ' : '') + '(o código de barras ' + cod + ' não está na base)';
+  const pergunta = !!leg && /\?|\b(quant[oa]s?|posso|pode|cabe|tem|vale|seria|da pra|dá pra|e bom|é bom)\b/i.test(leg) && !/\b(comi|tomei|bebi|almocei|jantei|registra)\b/i.test(leg);
+  chatNuvem(um.content, null, null, pergunta, { mime: 'image/jpeg', b64: grande.replace(/^data:[^,]*,/, '') });
 }
 function chatEnviar(txt) {
   txt = String(txt || '').trim(); if (!txt || CHAT.gerando) return;
@@ -3682,7 +3710,7 @@ function chatEnviar(txt) {
     a.estado = 'pendente'; CHAT.msgs.push({ role: 'acao', acao: a, t: Date.now() }); chatGrava(); chatRender(); return;
   }
   let r = null; try { r = cvPergunta(txt); } catch (e) {}
-  if (r && nuvem && !/^(oi|ola|bom dia|boa tarde|boa noite)\b/.test(norm(txt))) { chatNuvem(txt, () => chatDiz(r)); return; }
+  if (r && nuvem && !/^(oi|ola|bom dia|boa tarde|boa noite|ajuda|help|socorro|me ajuda|como (isso )?funciona|como (te )?uso|como usar|o que (voce|vc) (faz|sabe))\b/.test(norm(txt))) { chatNuvem(txt, () => chatDiz(r)); return; }
   if (r) { chatDiz(r); return; }
   if (CHAT.nuvem && CHAT.nuvem.ligada) { chatNuvem(txt); return; }
   const E = CHAT.estado;
@@ -3693,14 +3721,15 @@ function chatEnviar(txt) {
   window.nativo({ t: 'ia_chat', id, messages: [{ role: 'system', content: chatContexto(txt) }, ...hist] });
 }
 const IA_FALHA = { ocupado: 'O coach está muito requisitado neste minuto. Tenta de novo daqui a pouco.', sem_chave: 'A IA de conversa ainda não foi ligada.', limite: 'A IA atingiu o limite de mensagens de hoje. Registrar comida, água e peso continua funcionando normal.', chave: 'A chave da IA não foi aceita pelo Google. Cole uma chave nova.' };
-async function chatNuvem(txt, reserva, sugLocal, semCmd) {
+async function chatNuvem(txt, reserva, sugLocal, semCmd, foto) {
   const hist = CHAT.msgs.filter(m => (m.role === 'user' || m.role === 'assistant') && m.content).slice(-10).map(m => ({ r: m.role === 'user' ? 'u' : 'a', t: m.content }));
   let ctx = ''; try { ctx = chatContextoIA(txt); } catch (e) { try { ctx = chatContexto(txt); } catch (x) {} }
   const id = 'n' + Date.now();
   CHAT.msgs.push({ role: 'assistant', content: '', id, t: Date.now() }); CHAT.gerando = id; chatRender();
   let r = null, falha = ''; const t0 = Date.now();
-  try { r = await gas('ia', TOKEN, { msgs: hist, ctx, perfil: (prof && prof.id) || '' }); } catch (e) { falha = msgErr(e); }
-  if (r && !r.ok && r.motivo === 'ocupado' && Date.now() - t0 < 25000) { await new Promise(ok => setTimeout(ok, 6000)); try { r = await gas('ia', TOKEN, { msgs: hist, ctx, perfil: (prof && prof.id) || '' }); } catch (e) { falha = msgErr(e); } }
+  const ped = { msgs: hist, ctx, perfil: (prof && prof.id) || '' }; if (foto) ped.foto = foto;
+  try { r = await gas('ia', TOKEN, ped); } catch (e) { falha = msgErr(e); }
+  if (r && !r.ok && r.motivo === 'ocupado' && Date.now() - t0 < 25000) { await new Promise(ok => setTimeout(ok, 6000)); try { r = await gas('ia', TOKEN, ped); } catch (e) { falha = msgErr(e); } }
   CHAT.gerando = null;
   const m = CHAT.msgs.find(x => x.id === id); if (!m) { chatRender(); return; }
   delete m.id; m.t = Date.now();
@@ -3801,4 +3830,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612101713" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612111411" defer></script></body></html>
