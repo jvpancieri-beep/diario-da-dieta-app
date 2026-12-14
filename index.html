@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612111411"></script><script>
+<script src="ponte.js?v=1.1.1-202612141821"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -845,6 +845,34 @@ details.saiba summary{font-size:var(--t-sec)!important;color:var(--muted)!import
 .card .empty{text-align:left!important}
 /* barra de abas um pouco mais opaca: no Safari o texto de trás aparecia demais */
 .tabs{background:color-mix(in srgb,var(--surface) 94%,transparent)!important}
+
+/* ===== Reunião de revisão (2026-12-14): toque e iPhone pequeno ===== */
+/* campos com 16 px: abaixo disso o Safari do iPhone dá zoom sozinho ao tocar */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
+
+/* área de toque de 44 px sem mudar o desenho (a Apple recomenda 44) */
+.tl-dot,.chip,.switch,.addbtn,.navbtn,#cdM,#cdP{position:relative}
+body button.navbtn::after,body button.addbtn::after,body .stepper button::after{content:"";position:absolute;inset:-8px}
+.tl-dot{z-index:3}
+.tl-dot::after{content:"";position:absolute;inset:-12px}
+.chip::after{content:"";position:absolute;inset:-7px -2px}
+.switch::before{content:"";position:absolute;inset:-8px -4px}
+.tbtn{min-height:44px}
+
+/* Compras: a bolinha de marcar fica do mesmo tamanho, mas a área de toque vai a 44 px */
+#compras .shop input{width:44px!important;height:44px!important;margin:-10px -6px -10px -10px!important;border:0!important;border-radius:50%;
+  background:radial-gradient(circle,var(--surface) 0 9.5px,var(--line) 10px 12px,transparent 12.5px)!important}
+#compras .shop input:checked{background:radial-gradient(circle,var(--accent) 0 12px,transparent 12.5px)!important}
+
+/* iPhone SE e telas estreitas: "+ copo" com folga e "dia de descanso" sem cortar */
+@media (max-width:389px){
+  .tiles{gap:8px}
+  .tile{padding:12px 10px}
+  .tbtn:first-child{flex:0 0 30px}
+  #aguaMais{padding:8px 4px;letter-spacing:-.01em}
+  .tile .tl-s{white-space:normal;line-height:1.2}
+}
+#peso{min-height:44px}
 </style>
 
 <div class="app" id="app">
@@ -3830,4 +3858,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612111411" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612141821" defer></script></body></html>
