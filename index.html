@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612141821"></script><script>
+<script src="ponte.js?v=1.1.1-202612141829"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -3513,7 +3513,7 @@ function chatBaixarHTML(E) {
     : CHAT.msgs.length ? `<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="small muted">Para conversar livre, baixe a IA:</span>${E.modelos && E.modelos.length ? E.modelos.map(m => `<button class="btn ghost sm" data-modelo="${esc(m.id)}">${esc(m.nome)} · ${nf(m.mb, 0)} MB</button>`).join('') : (E.modelos ? '' : '<button class="btn ghost sm" id="chBaixar">Baixar</button>')}</div>`
     : `<span class="small">Registrar comida, água, peso e treino já funciona. Para conversar sobre qualquer coisa, baixe a IA uma vez (no Wi-Fi). Depois funciona até sem internet.</span>
       <div class="row" style="gap:6px;flex-wrap:wrap">${E.modelos && E.modelos.length ? E.modelos.map((m, i) => `<button class="btn ${i ? 'ghost ' : ''}sm" data-modelo="${esc(m.id)}">${esc(m.nome)} · ${nf(m.mb, 0)} MB</button>`).join('') : (E.modelos ? '' : '<button class="btn sm" id="chBaixar">Baixar a IA</button>')}</div>`}
-    ${E.erro ? `<span class="small" style="color:var(--warn)">${esc(E.erro)}</span>` : ''}</div>`;
+    ${E.erro ? `<span class="small muted">${esc(E.erro)}</span>` : ''}</div>`;
 }
 function chatAcaoHTML(m, idx) {
   const a = m.acao; const kc = (x) => { try { return cvEntry(x.id, x.q).k; } catch (e) { return 0; } };
@@ -3858,4 +3858,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612141821" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612141829" defer></script></body></html>
