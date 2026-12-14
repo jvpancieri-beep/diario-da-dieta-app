@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Dieta">
 <meta name="theme-color" content="#F5FAF9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1B1F" media="(prefers-color-scheme: dark)">
 <title>Diário da Dieta</title>
-<script src="ponte.js?v=1.1.1-202612141829"></script><script>
+<script src="ponte.js?v=1.1.1-202612141922"></script><script>
 (function(){
   var fila={}, seq=0;
   window.__nativo=true;
@@ -384,6 +384,8 @@ body #chBtn{width:36px;height:36px;border-radius:18px}
 .ch-comp-b{display:flex;flex-wrap:wrap;gap:6px}
 .ch-comp .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:600;color:inherit}
 .ch-foto{display:block;width:100%;max-width:200px;max-height:220px;object-fit:cover;border-radius:10px;margin:-2px 0 6px}
+.ch-alerta{background:#fff4e5;color:#7a4300;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:.86rem;line-height:1.35}
+@media (prefers-color-scheme:dark){.ch-alerta{background:#3a2a12;color:#ffd9a6}}
 
 /* ===== Visual 2 (dez/2026): mais limpo. Entra por último e só muda aparência. =====
    Ideia: fundo neutro, cartões brancos sem borda com sombra leve, um botão forte por área,
@@ -2730,7 +2732,7 @@ function cvAcharSlot(t) { for (const [id, re] of CV_SLOT_RE) if (re.test(t)) ret
 function cvLimpaTempo(t) { CV_SLOT_RE.forEach(([, re]) => { t = t.replace(new RegExp(re.source, 'g'), ' '); }); return t.replace(/\b(hoje|ontem|agora|agorinha|mais cedo|cedo|de novo|tambem|so)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
 
 // alimentos: busca na base do app (plano, seus alimentos, TACO e IBGE), com nomes curtos que a pessoa usa
-const CV_APELIDO = { 'x-salada': 'Cheeseburger', 'x salada': 'Cheeseburger', 'x-burguer': 'Cheeseburger', 'x burguer': 'Cheeseburger', 'x-burger': 'Cheeseburger', 'x-bacon': 'Cheeseburger', 'x bacon': 'Cheeseburger', 'x-egg': 'Cheese egg', 'x egg': 'Cheese egg', 'x-tudo': 'Cheese tudo', 'x tudo': 'Cheese tudo', 'misto quente': 'Misto-quente ou frio', 'misto': 'Misto-quente ou frio', 'cachorro quente': 'Cachorro-quente', 'hot dog': 'Cachorro-quente', salada: 'Alface e tomate', 'salada verde': 'Alface e tomate', 'coca zero': 'Refrigerante de cola diet', 'refrigerante zero': 'Refrigerante de cola diet', 'coca cola zero': 'Refrigerante de cola diet', 'coca light': 'Refrigerante de cola light', 'coca cola': 'Refrigerante de cola tradicional', guarana: 'Refrigerante de guaraná tradicional', 'guarana zero': 'Refrigerante de cola diet', torrada: 'Torrada de qualquer pão', torradas: 'Torrada de qualquer pão', 'frango cremoso': 'Frango cremoso', estrogonofe: 'Strogonoff', 'cafe preto': 'Café', 'frango grelhado': 'Frango, peito, sem pele, grelhado', 'peito de frango grelhado': 'Frango, peito, sem pele, grelhado', 'file de frango': 'Frango, peito, sem pele, grelhado', 'iogurte proteico': 'Iogurte proteico', 'iogurte proteina': 'Iogurte proteico', yopro: 'Iogurte proteico', pao: 'Pão francês', ovos: 'Ovo inteiro cozido', ovo: 'Ovo inteiro cozido', 'ovo frito': 'Ovo, de galinha, inteiro, frito', 'ovos mexidos': 'Ovo, de galinha, inteiro, frito', arroz: 'Arroz branco cozido', feijao: 'Feijão carioca cozido', frango: 'Frango (peito sem pele) cozido', 'carne moida': 'Carne moída (patinho) cozida', batata: 'Batata inglesa cozida', cafe: 'Café, infusão 10%', leite: 'Leite de vaca integral', 'cafe com leite': 'Café com leite', 'pao com ovo': 'Pão francês', whey: 'Whey', banana: 'Banana prata', maca: 'Maçã fuji', 'pao de forma': 'Pão de forma integral', queijo: 'Queijo minas frescal', iogurte: 'Iogurte proteico', aveia: 'Aveia em flocos', rap10: 'Rap10 integral', macarrao: 'Macarrão cru', bife: 'Carne, bovina, miolo de alcatra, sem gordura, grelhado', carne: 'Carne, bovina, miolo de alcatra, sem gordura, grelhado', 'pao de queijo': 'Pão, de queijo, assado', cuscuz: 'Cuscuz, de milho, cozido', hamburguer: 'Hambúrguer, bovino, grelhado', coxinha: 'Coxinha de frango, frita', presunto: 'Presunto, sem capa de gordura', 'ovo cozido': 'Ovo inteiro cozido', refrigerante: 'Refrigerante, tipo cola', coca: 'Refrigerante, tipo cola' };
+const CV_APELIDO = { 'batata frita': 'Batata, inglesa, frita', 'batatas fritas': 'Batata, inglesa, frita', fritas: 'Batata, inglesa, frita', 'big mac': 'Hambúrguer (sanduíche)', 'bigmac': 'Hambúrguer (sanduíche)', 'quarteirao': 'Hambúrguer (sanduíche)', 'mc chicken': 'Hambúrguer (sanduíche)', 'mcchicken': 'Hambúrguer (sanduíche)', pastel: 'Pastel (queijo, carne, palmito, etc.)', 'x-salada': 'Cheeseburger', 'x salada': 'Cheeseburger', 'x-burguer': 'Cheeseburger', 'x burguer': 'Cheeseburger', 'x-burger': 'Cheeseburger', 'x-bacon': 'Cheeseburger', 'x bacon': 'Cheeseburger', 'x-egg': 'Cheese egg', 'x egg': 'Cheese egg', 'x-tudo': 'Cheese tudo', 'x tudo': 'Cheese tudo', 'misto quente': 'Misto-quente ou frio', 'misto': 'Misto-quente ou frio', 'cachorro quente': 'Cachorro-quente', 'hot dog': 'Cachorro-quente', salada: 'Alface e tomate', 'salada verde': 'Alface e tomate', 'coca zero': 'Refrigerante de cola diet', 'refrigerante zero': 'Refrigerante de cola diet', 'coca cola zero': 'Refrigerante de cola diet', 'coca light': 'Refrigerante de cola light', 'coca cola': 'Refrigerante de cola tradicional', guarana: 'Refrigerante de guaraná tradicional', 'guarana zero': 'Refrigerante de cola diet', torrada: 'Torrada de qualquer pão', torradas: 'Torrada de qualquer pão', 'frango cremoso': 'Frango cremoso', estrogonofe: 'Strogonoff', 'cafe preto': 'Café', 'frango grelhado': 'Frango, peito, sem pele, grelhado', 'peito de frango grelhado': 'Frango, peito, sem pele, grelhado', 'file de frango': 'Frango, peito, sem pele, grelhado', 'iogurte proteico': 'Iogurte proteico', 'iogurte proteina': 'Iogurte proteico', yopro: 'Iogurte proteico', pao: 'Pão francês', ovos: 'Ovo inteiro cozido', ovo: 'Ovo inteiro cozido', 'ovo frito': 'Ovo, de galinha, inteiro, frito', 'ovos mexidos': 'Ovo, de galinha, inteiro, frito', arroz: 'Arroz branco cozido', feijao: 'Feijão carioca cozido', frango: 'Frango (peito sem pele) cozido', 'carne moida': 'Carne moída (patinho) cozida', batata: 'Batata inglesa cozida', cafe: 'Café, infusão 10%', leite: 'Leite de vaca integral', 'cafe com leite': 'Café com leite', 'pao com ovo': 'Pão francês', whey: 'Whey', banana: 'Banana prata', maca: 'Maçã fuji', 'pao de forma': 'Pão de forma integral', queijo: 'Queijo minas frescal', iogurte: 'Iogurte proteico', aveia: 'Aveia em flocos', rap10: 'Rap10 integral', macarrao: 'Macarrão cru', bife: 'Carne, bovina, miolo de alcatra, sem gordura, grelhado', carne: 'Carne, bovina, miolo de alcatra, sem gordura, grelhado', 'pao de queijo': 'Pão, de queijo, assado', cuscuz: 'Cuscuz, de milho, cozido', hamburguer: 'Hambúrguer, bovino, grelhado', coxinha: 'Coxinha de frango, frita', presunto: 'Presunto, sem capa de gordura', 'ovo cozido': 'Ovo inteiro cozido', refrigerante: 'Refrigerante, tipo cola', coca: 'Refrigerante, tipo cola' };
 // peso de 1 unidade (g) quando a pessoa diz só o número ("2 ovos", "1 bife") e o alimento da tabela é por 100 g
 const CV_PESO_UN = [[/^ovo/, 50], [/^pao de queijo/, 40], [/^pao/, 50], [/^bife|^file/, 120], [/^banana/, 80], [/^maca/, 130], [/^laranja|^tangerina|^mexerica/, 150], [/^pizza/, 110], [/^pastel/, 80], [/^coxinha|^esfiha|^esfirra|^salgado|^kibe|^quibe/, 80], [/^hamburguer/, 120], [/^tapioca/, 80], [/^iogurte/, 170], [/^bolo/, 60], [/^torrada/, 12], [/^manteiga|^margarina|^requeijao/, 10], [/^queijo/, 30], [/^presunto|^peito de peru/, 15], [/^acai/, 300], [/^chocolate/, 25], [/^tapioca/, 80], [/^biscoito|^bolacha/, 7], [/^cuscuz/, 120], [/^refrigerante|^coca|^suco/, 350], [/^cafe|^leite|^cha\b/, 150], [/^sanduiche|^misto/, 150], [/^batata/, 150], [/^coxa|^sobrecoxa/, 100], [/^bombo/, 20], [/^brigadeiro|^beijinho|^pacoca|^pe de moleque/, 20], [/^trufa/, 30], [/^barra|^barrinha/, 25], [/^goiabada/, 30], [/^sorvete/, 70]];
 function cvPesoUn(nome) { const n = cvPlural(cvNorm(nome)); const m = CV_PESO_UN.find(([r]) => r.test(n)); return m ? m[1] : null; }
@@ -2804,7 +2806,7 @@ function cvBusca(nome) {
   const mk = cvBuscaMercado(n0);
   const n = n0.split(' ').filter(w => !(w.length >= 3 && cvEhMarca(w)) && w !== 'marca').join(' ').trim() || n0;
   const todos = () => [...S.custom, ...FOODS, ...TACO];
-  const ap = CV_APELIDO[n] || CV_APELIDO[n.replace(/s$/, '')];
+  const ap = CV_APELIDO[n0] || CV_APELIDO[n] || CV_APELIDO[n.replace(/s$/, '')];
   let r = [];
   let viaAp = false;
   if (ap) { const a = todos().find(f => norm(f.n) === norm(ap)) || todos().find(f => norm(f.n).startsWith(norm(ap))); if (a) { r.push(a); viaAp = true; } }
@@ -2827,7 +2829,7 @@ function cvQtd(f, it) {
   if (it.gramas != null) return Math.round(it.gramas);
   const pu = f.taco ? (/^pizza/.test(cvNorm(it.nome)) && it.un && /^fatia/.test(it.un) ? 110 : cvPesoUn(it.nome)) : null;
   const med = it.un ? (CV_MED.find(([r]) => r.test(it.un)) || [])[1] : null;
-  const lanche = !med && /^(x[- ]?[a-z]+|cheese|hamburg\w*|sanduich\w*|misto quente|bauru|beirute|cachorro quente|hot dog)\b/.test(cvNorm(it.nome)) ? 200 : null; // um sanduíche inteiro, não 100 g
+  const lanche = !med && /^(x[- ]?[a-z]+|big ?mac|quarteirao|mc ?chicken|cheese|hamburg\w*|sanduich\w*|misto quente|bauru|beirute|cachorro quente|hot dog)\b/.test(cvNorm(it.nome)) ? 200 : null; // um sanduíche inteiro, não 100 g
   return Math.round((it.n != null ? it.n : 1) * (pu || med || lanche || f.d || 100));
 }
 function cvItem(seg) {
@@ -2859,12 +2861,15 @@ function cvDetalhes(t) {
 }
 function cvSepara(t) { t = cvDetalhes(t); const J = ['cafe com leite']; J.forEach(j => { t = t.split(j).join(j.replace(/ /g, 'zqz')); }); return t.split(/\s*(?:,|\+|\be\b|\bmais\b|\bcom\b|\bjunto com\b)\s*/).map(s => s.replace(/zqz/g, ' ').trim()).filter(Boolean); }
 function cvQuebra(it) {
-  const m = cvMontaItem(it); if (!m.achou || m.forte) return [m];
+  const m = cvMontaItem(it); if (m.achou && m.forte && !m.mkSo) return [m];
+  { const pc = /^(.+?)\s+(?:de|do|da|com sabor de|sabor)\s+(.+)$/.exec(cvNorm(it.nome)); // "pizza de calabresa", "strogonoff de frango", "pastel de feira": o prato, sem desmontar
+    if (pc && pc[1].split(' ').length <= 2) { const h = cvMontaItem({ ...it, texto: it.texto, nome: pc[1] }); if (h.achou && h.forte && !h.mkSo) { h.nome = it.nome; h.texto = it.texto; return [h]; } } }
+  if (m.achou && m.forte) return [m];
   const ws = cvCorrige(cvPlural(cvNorm(it.nome))).split(' ').filter(w => !STOP.has(w)); if (ws.length < 2) return [m];
   const out = []; let i = 0, primeiro = true;
   while (i < ws.length) {
     let ok = null;
-    for (let k = Math.min(3, ws.length - i); k >= 1; k--) { const nome = ws.slice(i, i + k).join(' '); const c = cvMontaItem({ ...(primeiro ? it : { n: null, gramas: null, un: null }), texto: nome, nome }); if (c.achou && c.forte) { ok = [c, k]; break; } }
+    for (let k = Math.min(3, ws.length - i); k >= 1; k--) { const nome = ws.slice(i, i + k).join(' '); const c = cvMontaItem({ ...(primeiro ? it : { n: null, gramas: null, un: null }), texto: nome, nome }); if (c.achou && c.forte && !c.mkSo) { ok = [c, k]; break; } }
     if (ok) { out.push(ok[0]); i += ok[1]; primeiro = false; } else i++;
   }
   return out.length ? out : [m];
@@ -2873,7 +2878,7 @@ function cvMontaItem(it) {
   const alts = cvBusca(it.nome); if (!alts.length) return { texto: it.texto, nome: it.nome, achou: false };
   const f = alts[0]; const ws = cvCorrige(cvPlural(cvNorm(it.nome))).split(' ').filter(w => w.length > 2 && !STOP.has(w)).map(w => w.length > 4 ? w.slice(0, -1) : w.replace(/s$/, ''));
   const forte = !!alts.ap || !!alts.mk || (ws.length > 0 && ws.every(w => norm(f.n).includes(w)));
-  return { texto: it.texto, nome: it.nome, achou: true, forte, it, id: f.id, q: cvQtd(f, it), alts: alts.map(a => a.id) };
+  return { texto: it.texto, nome: it.nome, achou: true, forte, it, id: f.id, q: cvQtd(f, it), alts: alts.map(a => a.id), mkSo: !!alts.mk && !cvNorm(it.nome).split(' ').some(w => w.length >= 3 && cvEhMarca(w)) };
 }
 function cvFood(id) { return FOOD[id] || CV_MK.id.get(id) || S.custom.find(x => x.id === id) || TACO.find(x => x.id === id) || (typeof achaAlimento === "function" ? achaAlimento(id) : undefined); }
 function cvEntry(id, q) { const f = cvFood(id); const r = q / f.b; return { id, n: f.n, q, u: f.u, k: Math.round(f.k * r), p: +(f.p * r).toFixed(1), c: +(f.c * r).toFixed(1), g: +(f.g * r).toFixed(1), f: +((f.f || 0) * r).toFixed(1) }; }
@@ -2896,6 +2901,8 @@ function cvInterpreta(txt) {
   t0 = t0.replace(/\b(a )?metade (de|do|da|dum|duma|de um|de uma)( um| uma| o| a| meu| minha)? /g, 'meio ').replace(/(^|\s)1\/2 /g, '$1meio '); // "comi metade do cascão"
   t0 = t0.replace(/\b(cascao|cascoes)( de (sorvete|gelato))?( d[ao] borelli)?\b/g, 'cascao').replace(/\bcasquinhas?( de (sorvete|gelato))? d[ao] borelli\b/g, 'cascao').replace(/\b(sorvete|gelato) d[ao] borelli\b/g, 'sorvete'); // "cascão de sorvete do Borelli"
   t0 = t0.replace(/\b(acabei de|acabo de|terminei de) (comer|tomar|beber|almocar|jantar|lanchar)\b/g, (x, a, v) => ({ comer: 'comi', tomar: 'tomei', beber: 'bebi', almocar: 'almocei', jantar: 'jantei', lanchar: 'lanchei' })[v]); // "acabei de tomar um whey"
+  t0 = t0.replace(/\b(?:no|na|do|da|num|numa|em)\s+(?:mc ?donalds?|mcdonald\w*|mequi|bk|burger king|subway|habibs?|giraffas|bobs|spoleto|padaria|lanchonete|shopping|feira)\b/g, ' ').replace(/\b(pastel|caldo de cana|espetinho)\s+de\s+feira\b/g, '$1').replace(/\s+/g, ' ').trim(); // lugar não é comida
+  if (/\b(comi|tomei|bebi|almocei|jantei|lanchei)\b/.test(t0) && /(^|\s)-\s?\d/.test(t0)) return { tipo: 'resposta', texto: 'Não dá para registrar quantidade negativa. Se quer tirar algo que já registrou, diga, por exemplo, "tira o ovo do café".' };
   t0 = t0.replace(/,?\s*\b(esqueci de (marcar|anotar|registrar|colocar|por)( aqui)?|tinha esquecido|que eu esqueci|acho que|tipo assim|viu|hein)\b,?/g, ' ').replace(/\bne\b,?/g, ' ').replace(/\s+/g, ' ').trim(); // muletas: "comi 2 ovos né, esqueci de marcar"
   if (/\b(no|na|do|da) (meu |minha )?(plano|cardapio|dieta)\b/.test(t0) && !/\b(comi|almocei|jantei|lanchei|tomei|bebi)\b/.test(t0) && !/\bd?o plano\b.*\b(comi|segui)\b/.test(t0)) return null;
   // "o mesmo de ontem no almoço", "igual ontem", "aquele de sempre no café"
@@ -2915,7 +2922,7 @@ function cvInterpreta(txt) {
   }
   // peso
   let m = /\b(?:pesei|peso|pesando|to com|estou com|balanca)\D{0,20}(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:kg|quilos?)?\b/.exec(t0);
-  if (m && !/\b(comi|almocei|jantei|tomei|bebi)\b/.test(t0)) { const p = parseFloat(m[1].replace(',', '.')); if (p >= 30 && p <= 300) return { tipo: 'acao', dia, peso: p }; }
+  if (m && !/\b(comi|almocei|jantei|tomei|bebi)\b/.test(t0)) { const p = parseFloat(m[1].replace(',', '.')); if (p >= 30 && p <= 300) return { tipo: 'acao', dia, peso: p }; if (/\b(pesei|peso|pesando|balanca)\b/.test(t0)) { const g = p > 300 && p < 3000 ? p / 10 : null; return { tipo: 'resposta', texto: nf(p, p % 1 ? 1 : 0) + ' kg não parece certo.' + (g && g >= 30 && g <= 300 ? ' Quis dizer ' + nf(g, 1) + ' kg? Escreva "pesei ' + nf(g, 1) + '".' : ' Escreva o peso em kg, por exemplo "pesei 79,5".') }; } }
   // treino
   if (/\b(treinei|fui (?:na|pra|para a) academia|hoje (?:e|tem) treino|(?:hoje )?e dia de treino|vou treinar)\b/.test(t0) && !/\bnao\b/.test(t0)) return { tipo: 'acao', dia, treino: true };
   if (/\b(nao (?:vou )?trein|sem treino|nao fui (?:na|pra) academia)/.test(t0)) return { tipo: 'acao', dia, treino: false };
@@ -2923,6 +2930,11 @@ function cvInterpreta(txt) {
   m = /^(?:tira|tirar|remove|remover|apaga|apagar|exclui|excluir|deleta)\s+(.+)$/.exec(t0);
   if (m) {
     const slot = cvAcharSlot(m[1]); const nome = cvLimpaTempo(m[1]).replace(/^(o|a|os|as)\s+/, '').replace(/\b(do|da|de)$/, '').trim();
+    if (/^(o|a|os|as|que (eu )?(comi|registrei|anotei|marquei|botei|coloquei)|tudo( que (eu )?(comi|registrei))?|(o |a )?(refeicao|cafe da manha|cafe|almoco|lanche|jantar|janta|ceia)( toda| todo| inteir[oa])?|)$/.test(nome)) { // "apaga o almoço", "apaga o que comi no almoço"
+      if (!slot) return { tipo: 'resposta', texto: 'De qual refeição? Por exemplo: "apaga o que comi no almoço".' };
+      const l = d.ref[slot] || []; if (!l.length) return { tipo: 'resposta', texto: 'Não tem nada registrado no ' + cvSlotNome(slot) + (dia === ymd(new Date()) ? ' hoje.' : ' nesse dia.') };
+      return { tipo: 'acao', dia, remover: l.map(e => ({ slot, n: e.n, q: e.q, u: e.u, k: e.k })) };
+    }
     const ach = cvAchaNoDia(d, nome, slot);
     const nome2 = nome.replace(/\b(de|em|das|nas)?\s*todas? (as )?refeic\w*$/, '').trim();
     if (!ach.length) { // ainda não comeu: tira do plano de hoje
@@ -3016,6 +3028,16 @@ function cvAjuste(txt, a) {
   return mudou.length ? { mudou } : null;
 }
 
+// Bom senso antes de salvar: quantidade que parece engano vira pergunta no cartão
+function cvAlertas(a) {
+  const al = [];
+  (a.itens || []).forEach(x => { if (!x.achou) return; let e = null; try { e = cvEntry(x.id, x.q); } catch (er) { return; } if (!e) return;
+    const nm = e.n.replace(/\s*\(.*\)$/, '').split(',')[0];
+    if (e.k > 1500 || (e.u === 'g' && x.q > 2000) || (e.u !== 'g' && x.q > 20)) al.push((e.u === 'g' ? (x.q >= 1000 ? nf(x.q / 1000, x.q % 1000 ? 1 : 0) + ' kg' : nf(x.q) + ' g') : nf(x.q) + ' un') + ' de ' + nm.toLowerCase() + ' dá ' + nf(e.k) + ' kcal'); });
+  if (a.agua > 6000) al.push(nf(a.agua / 1000, a.agua % 1000 ? 1 : 0) + ' L de água de uma vez');
+  if (a.peso != null) { let ult = null; const hoje = ymd(new Date()); for (let k = 1; k <= 60 && ult == null; k++) { const dd = peek(addDays(hoje, -k)); if (dd && dd.peso) ult = dd.peso; } if (ult && Math.abs(a.peso - ult) > 10) al.push('o último peso foi ' + nf(ult, 1) + ' kg'); }
+  return al;
+}
 function cvResumoDia(dia) {
   const d = peek(dia) || blank(dia); const M = metasDia(dia); const t = dayTot(d);
   const f = (x) => Math.max(0, Math.round(x));
@@ -3513,11 +3535,11 @@ function chatBaixarHTML(E) {
     : CHAT.msgs.length ? `<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="small muted">Para conversar livre, baixe a IA:</span>${E.modelos && E.modelos.length ? E.modelos.map(m => `<button class="btn ghost sm" data-modelo="${esc(m.id)}">${esc(m.nome)} · ${nf(m.mb, 0)} MB</button>`).join('') : (E.modelos ? '' : '<button class="btn ghost sm" id="chBaixar">Baixar</button>')}</div>`
     : `<span class="small">Registrar comida, água, peso e treino já funciona. Para conversar sobre qualquer coisa, baixe a IA uma vez (no Wi-Fi). Depois funciona até sem internet.</span>
       <div class="row" style="gap:6px;flex-wrap:wrap">${E.modelos && E.modelos.length ? E.modelos.map((m, i) => `<button class="btn ${i ? 'ghost ' : ''}sm" data-modelo="${esc(m.id)}">${esc(m.nome)} · ${nf(m.mb, 0)} MB</button>`).join('') : (E.modelos ? '' : '<button class="btn sm" id="chBaixar">Baixar a IA</button>')}</div>`}
-    ${E.erro ? `<span class="small muted">${esc(E.erro)}</span>` : ''}</div>`;
+    ${E.erro && CHAT.tentouBaixar ? `<span class="small muted">${esc(E.erro)}</span>` : ''}</div>`;
 }
 function chatAcaoHTML(m, idx) {
   const a = m.acao; const kc = (x) => { try { return cvEntry(x.id, x.q).k; } catch (e) { return 0; } };
-  if (a.estado === 'cancelado') { const oq = (a.itens || []).filter(x => x.achou).map(x => String(x.nome || '').replace(/\s*\(.*\)$/, '').split(',')[0]).slice(0, 3).join(', '); return '<div class="ch-msg ia ch-canc">' + (oq ? 'Não registrei ' + esc(oq) + '.' : 'Cancelado, não salvei nada.') + '<span class="ch-h">' + chatHora(m.t) + '</span></div>'; }
+  if (a.estado === 'cancelado') { const oq = (a.itens || []).filter(x => x.achou).map(x => String((cvFoodX(x.id) || {}).n || x.nome || '').replace(/\s*\(.*\)$/, '').split(',')[0]).slice(0, 3).join(', '); return '<div class="ch-msg ia ch-canc">' + (oq ? 'Não registrei ' + esc(oq) + '.' : 'Cancelado, não salvei nada.') + '<span class="ch-h">' + chatHora(m.t) + '</span></div>'; }
   if (a.estado !== 'pendente') return '';
   let h = '<div class="ch-acao" data-acao="' + idx + '"><b>Confere antes de eu salvar:</b>';
   if (a.itens && a.itens.length) {
@@ -3539,7 +3561,9 @@ function chatAcaoHTML(m, idx) {
   let cps = []; try { cps = cvComplementos(a); } catch (e) {}
   cps.forEach(c => { h += `<div class="ch-comp"><span class="small">${c.tam ? 'Qual tamanho?' : esc(c.p)}</span><div class="ch-comp-b">${(c.tam || []).map(([r, g]) => `<button class="chip" data-tam="${c.j}:${g}">${esc(r)}</button>`).join('')}${c.tam && c.ops.length ? `</div><span class="small">${esc(c.p)}</span><div class="ch-comp-b">` : ''}${c.ops.map(o => `<button class="chip" data-comp="${c.j}" data-rot="${esc(o.rot)}" data-frase="${esc(o.frase)}">+ ${esc(o.rot)}</button>`).join('')}</div></div>`; });
   const tot = (a.itens || []).filter(x => x.achou).reduce((s, x) => s + kc(x), 0);
-  h += `${tot ? `<div class="small muted">Total: ${Math.round(tot)} kcal${a.dia !== ymd(new Date()) ? ' · ontem' : ''}</div>` : ''}<div class="row" style="gap:8px"><button class="btn sm" data-ok>Confirmar</button><button class="btn ghost sm" data-nao>Cancelar</button></div></div>`;
+  let al = []; try { al = cvAlertas(a); } catch (e) {}
+  if (al.length) h += `<div class="ch-alerta" data-alerta>Isso está certo? ${esc(al.join('; '))}. Se foi menos, corrija acima ou me diga (ex.: "foi 500 g").</div>`;
+  h += `${tot ? `<div class="small muted">Total: ${Math.round(tot)} kcal${a.dia !== ymd(new Date()) ? ' · ontem' : ''}</div>` : ''}<div class="row" style="gap:8px"><button class="btn sm" data-ok>${al.length ? 'Salvar mesmo assim' : 'Confirmar'}</button><button class="btn ghost sm" data-nao>Cancelar</button></div></div>`;
   return h;
 }
 function chatMudancaHTML(m, dia) {
@@ -3577,9 +3601,9 @@ function chatMemHTML() {
 async function chatMemAbre() { CHAT.mem = { carregando: true, itens: [] }; chatRender(); try { CHAT.mem = { itens: await gas('iaMemoria', TOKEN, (prof && prof.id) || '') || [] }; } catch (e) { CHAT.mem = null; chatDiz('Não consegui abrir a memória: ' + msgErr(e)); return; } chatRender(); }
 async function chatMemEsquece(i) { try { CHAT.mem = { itens: await gas('iaEsquecer', TOKEN, (prof && prof.id) || '', i) || [] }; } catch (e) { chatDiz('Não consegui apagar: ' + msgErr(e)); return; } chatRender(); }
 function chatChipsHTML() {
-  if (CHAT.gerando) return ''; let m = null; for (let i = CHAT.msgs.length - 1; i >= 0; i--) { const x = CHAT.msgs[i]; if (x.role === 'user') return ''; if (x.role === 'assistant' && x.nuvem) { m = x; break; } }
-  if (!m || !m.chips || !m.chips.length) return '';
-  return `<div class="ch-chips">${m.chips.map(c => `<button class="btn ghost sm" data-sug="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+  if (CHAT.gerando) return ''; let m = null; for (let i = CHAT.msgs.length - 1; i >= 0; i--) { const x = CHAT.msgs[i]; if (x.role === 'user') return ''; if (x.role === 'assistant' && (x.nuvem || x.retry)) { m = x; break; } }
+  if (!m || ((!m.chips || !m.chips.length) && !m.retry)) return '';
+  return `<div class="ch-chips">${m.retry ? '<button class="btn sm" data-retry>Tentar de novo</button>' : ''}${(m.chips || []).map(c => `<button class="btn ghost sm" data-sug="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
 }
 function chatSugHTML(m, i) {
   const g = m.sug; return `<div class="ch-msg ia ch-sugm${g.ia ? ' nv' : ''}">${g.texto ? esc(g.texto) : ''}${g.opcoes.map((o, j) => `<div class="ch-op"><b>${j + 1}. ${esc(o.titulo)}</b><span>${esc(o.nomes.join(' · '))}</span><span class="small muted">${nf(o.k)} kcal · ${nf(o.p)} g de proteína</span><button class="btn sm" data-sugop="${i}:${j}">Comer esta</button></div>`).join('')}<span class="ch-h">${chatHora(m.t)}</span></div>`;
@@ -3606,10 +3630,11 @@ function chatRender() {
     catch (e) { ck.disabled = false; chatDiz('Não consegui guardar a chave: ' + msgErr(e)); }
   };
   box.querySelectorAll('[data-sobrai]').forEach(el => { const m = CHAT.msgs[+el.dataset.sobrai]; bindSobra(el, m.dia, f => { m.feito = true; chatDiz(f ? 'Ajustei o plano de hoje ✅ ' + f.join('; ') + '. O "Comi isso" dessas refeições já usa as quantidades novas.' : 'Ok, deixei o plano como estava.'); try { render(); } catch (e) {} }); });
-  const b = box.querySelector('#chBaixar'); if (b) b.onclick = () => { window.nativo({ t: 'ia_baixar' }); };
-  box.querySelectorAll('[data-modelo]').forEach(x => x.onclick = () => { CHAT.prog = 0; window.nativo({ t: 'ia_baixar', modelo: x.dataset.modelo }); });
+  const b = box.querySelector('#chBaixar'); if (b) b.onclick = () => { CHAT.tentouBaixar = true; window.nativo({ t: 'ia_baixar' }); };
+  box.querySelectorAll('[data-modelo]').forEach(x => x.onclick = () => { CHAT.tentouBaixar = true; CHAT.prog = 0; window.nativo({ t: 'ia_baixar', modelo: x.dataset.modelo }); });
   const c = box.querySelector('#chCancel'); if (c) c.onclick = () => { window.nativo({ t: 'ia_cancelar' }); };
   box.querySelectorAll('[data-sug]').forEach(x => x.onclick = () => chatEnviar(x.dataset.sug));
+  box.querySelectorAll('[data-retry]').forEach(x => x.onclick = () => { const m = [...CHAT.msgs].reverse().find(y => y.retry); if (!m) return; const t = m.retry; delete m.retry; chatEnviar(t); });
   box.querySelectorAll('[data-atal]').forEach(x => x.onclick = () => { const A = CHAT.atalhos; const it = A.fr[+x.dataset.atal]; const f = cvFoodX(it.id);
     CHAT.msgs.push({ role: 'user', content: 'Comi ' + it.rot, t: Date.now() });
     CHAT.msgs.push({ role: 'acao', acao: { tipo: 'acao', dia: ymd(new Date()), slot: A.slot, estado: 'pendente', itens: [{ texto: f.n, nome: f.n, achou: true, forte: true, id: it.id, q: it.q, alts: [it.id] }] }, t: Date.now() }); chatGrava(); chatRender(); });
@@ -3623,7 +3648,7 @@ function chatRender() {
     const m = CHAT.msgs[+card.dataset.acao]; const a = m.acao;
     const sl = card.querySelector('[data-slot]'); if (sl) sl.onchange = () => { a.slot = sl.value; chatGrava(); };
     card.querySelectorAll('[data-alt]').forEach(s => s.onchange = () => { const x = a.itens[+s.dataset.alt]; const f = cvFood(s.value); x.id = s.value; x.q = x.it ? cvQtd(f, x.it) : (f.u === 'g' ? 100 : 1); chatGrava(); chatRender(); });
-    card.querySelectorAll('[data-q]').forEach(inp => inp.oninput = () => { const x = a.itens[+inp.dataset.q]; x.q = parseFloat(String(inp.value).replace(',', '.')) || 0; const k = card.querySelector('[data-k="' + inp.dataset.q + '"]'); if (k) k.textContent = (x.q ? cvEntry(x.id, x.q).k : 0) + ' kcal'; chatGrava(); });
+    card.querySelectorAll('[data-q]').forEach(inp => inp.oninput = () => { const x = a.itens[+inp.dataset.q]; x.q = parseFloat(String(inp.value).replace(',', '.')) || 0; const k = card.querySelector('[data-k="' + inp.dataset.q + '"]'); if (k) k.textContent = (x.q ? cvEntry(x.id, x.q).k : 0) + ' kcal'; let al = []; try { al = cvAlertas(a); } catch (e) {} const ad = card.querySelector('[data-alerta]'); if (ad && !al.length) { ad.remove(); const okb = card.querySelector('[data-ok]'); if (okb) okb.textContent = 'Confirmar'; } chatGrava(); });
     card.querySelectorAll('[data-comp]').forEach(b => b.onclick = () => { if (cvAddComplemento(a, +b.dataset.comp, b.dataset.rot, b.dataset.frase)) { chatGrava(); chatRender(); } });
     card.querySelectorAll('[data-tam]').forEach(b => b.onclick = () => { const [j, g] = b.dataset.tam.split(':').map(Number); const x = a.itens[j]; if (x) { const f = cvFood(x.id); x.q = f && f.u === 'g' ? g : x.q; a.compUsado = a.compUsado || {}; a.compUsado[j + 'tam'] = 1; chatGrava(); chatRender(); } });
     card.querySelector('[data-ok]').onclick = () => chatConfirma(a);
@@ -3733,7 +3758,8 @@ function chatEnviar(txt) {
   if (a && a.tipo === 'acao') {
     const nada = a.itens && a.itens.length && !a.itens.some(x => x.achou) && !a.agua;
     const vago = /\b(aquele|aquela|tipo|restaurante|self.?service|marmita|lanchonete|prato feito|pf|rodizio|buffet|um monte|mais ou menos|sei la|uns|umas|porcao|pedaco)\b/.test(norm(txt)) || (a.itens || []).some(x => x.achou && !x.forte);
-    if ((nada || vago) && CHAT.nuvem && CHAT.nuvem.ligada) { chatNuvem(txt); return; }
+    if ((nada || vago) && CHAT.nuvem && CHAT.nuvem.ligada) { chatNuvem(txt, () => chatPlanoB(txt, a)); return; }
+    if (nada && /\b(marmita|marmitex|prato feito|pf|self.?service|restaurante|prato comercial|buffet|executivo)\b/.test(norm(txt))) { chatPlanoB(txt, a); return; }
     if (nada) { chatDiz('Não achei ' + a.itens.map(x => '"' + x.nome + '"').join(', ') + ' na tabela de alimentos. Escreva de outro jeito, por exemplo "comi 1 iogurte" ou "comi 100 g de frango".'); return; }
     a.estado = 'pendente'; CHAT.msgs.push({ role: 'acao', acao: a, t: Date.now() }); chatGrava(); chatRender(); return;
   }
@@ -3748,7 +3774,20 @@ function chatEnviar(txt) {
   const hist = CHAT.msgs.slice(0, -1).filter(m => (m.role === 'user' || (m.role === 'assistant' && !m.local)) && m.content).slice(-8).map(m => ({ role: m.role, content: m.content }));
   window.nativo({ t: 'ia_chat', id, messages: [{ role: 'system', content: chatContexto(txt) }, ...hist] });
 }
-const IA_FALHA = { ocupado: 'O coach está muito requisitado neste minuto. Tenta de novo daqui a pouco.', sem_chave: 'A IA de conversa ainda não foi ligada.', limite: 'A IA atingiu o limite de mensagens de hoje. Registrar comida, água e peso continua funcionando normal.', chave: 'A chave da IA não foi aceita pelo Google. Cole uma chave nova.' };
+// Plano B quando o coach não responde: estimativa local em cartão editável (prato feito/marmita = arroz, feijão, carne e salada)
+function chatPlanoB(txt, a) {
+  const NO = { cafe: 'no café', almoco: 'no almoço', lanche: 'no lanche', jantar: 'no jantar', ceia: 'na ceia' };
+  let b = a, pf = false;
+  if (/\b(marmita|marmitex|prato feito|pf|self.?service|restaurante|prato comercial|buffet|comida caseira|executivo)\b/.test(norm(txt)) && !(a && (a.itens || []).some(x => x.achou && x.forte))) {
+    try { b = cvInterpreta('comi 150 g de arroz, 100 g de feijão, 120 g de bife e salada ' + (NO[a && a.slot] || NO[cvSlotHora()])); pf = true; } catch (e) { b = null; }
+  }
+  const ok = b && b.tipo === 'acao' && (b.itens || []).some(x => x.achou);
+  if (!ok) { CHAT.msgs.push({ role: 'assistant', content: IA_FALHA.erro, t: Date.now(), local: true, retry: txt }); chatGrava(); chatRender(); return; }
+  CHAT.msgs.push({ role: 'assistant', content: pf ? (CHAT.nuvem && CHAT.nuvem.ligada ? 'O coach não respondeu a tempo, então montei' : 'Montei') + ' uma estimativa de prato feito (arroz, feijão, carne e salada). Ajuste as quantidades no cartão antes de salvar.' : 'O coach não respondeu a tempo. Montei o cartão com o que entendi; confira antes de salvar.', t: Date.now(), local: true });
+  b.estado = 'pendente'; CHAT.msgs.push({ role: 'acao', acao: b, t: Date.now() }); chatGrava(); chatRender();
+}
+const IA_ESPERA = 28000; // tempo máximo esperando a IA (Gemini grátis às vezes trava)
+const IA_FALHA = { tempo: 'O coach demorou demais para responder agora. Toque em "Tentar de novo", ou me diga o que comeu que eu registro direto.', erro: 'Não consegui falar com o coach agora. Toque em "Tentar de novo" daqui a pouco. Registrar comida, água e peso continua funcionando.', ocupado: 'O coach está muito requisitado neste minuto. Toque em "Tentar de novo" daqui a pouco.', sem_chave: 'A IA de conversa ainda não foi ligada.', limite: 'A IA atingiu o limite de mensagens de hoje. Registrar comida, água e peso continua funcionando normal.', chave: 'A chave da IA não foi aceita pelo Google. Cole uma chave nova.' };
 async function chatNuvem(txt, reserva, sugLocal, semCmd, foto) {
   const hist = CHAT.msgs.filter(m => (m.role === 'user' || m.role === 'assistant') && m.content).slice(-10).map(m => ({ r: m.role === 'user' ? 'u' : 'a', t: m.content }));
   let ctx = ''; try { ctx = chatContextoIA(txt); } catch (e) { try { ctx = chatContexto(txt); } catch (x) {} }
@@ -3756,8 +3795,10 @@ async function chatNuvem(txt, reserva, sugLocal, semCmd, foto) {
   CHAT.msgs.push({ role: 'assistant', content: '', id, t: Date.now() }); CHAT.gerando = id; chatRender();
   let r = null, falha = ''; const t0 = Date.now();
   const ped = { msgs: hist, ctx, perfil: (prof && prof.id) || '' }; if (foto) ped.foto = foto;
-  try { r = await gas('ia', TOKEN, ped); } catch (e) { falha = msgErr(e); }
-  if (r && !r.ok && r.motivo === 'ocupado' && Date.now() - t0 < 25000) { await new Promise(ok => setTimeout(ok, 6000)); try { r = await gas('ia', TOKEN, ped); } catch (e) { falha = msgErr(e); } }
+  const chama = async (lim) => { try { return await Promise.race([gas('ia', TOKEN, ped), new Promise(ok => setTimeout(() => ok({ ok: false, motivo: 'tempo' }), lim))]); } catch (e) { falha = msgErr(e); return null; } };
+  const lim = foto ? IA_ESPERA + 17000 : IA_ESPERA; // foto leva mais
+  r = await chama(lim);
+  if (r && !r.ok && r.motivo === 'ocupado' && Date.now() - t0 < 12000) { await new Promise(ok => setTimeout(ok, 4000)); r = await chama(lim - (Date.now() - t0)); }
   CHAT.gerando = null;
   const m = CHAT.msgs.find(x => x.id === id); if (!m) { chatRender(); return; }
   delete m.id; m.t = Date.now();
@@ -3790,8 +3831,9 @@ async function chatNuvem(txt, reserva, sugLocal, semCmd, foto) {
     CHAT.msgs.splice(CHAT.msgs.indexOf(m), 1); chatGrava(); reserva(); return;
   } else {
     m.local = true;
-    if (/c[oó]digo D/.test(falha)) falha = 'A IA demorou demais para responder agora. Tente de novo em alguns segundos, ou me diga o que comeu que eu registro direto.';
-    m.content = r ? (IA_FALHA[r.motivo] || 'A IA não respondeu agora (código ' + (r.cod || '?') + '). Tente de novo daqui a pouco.') : (falha || 'Sem internet agora.');
+    const semNet = navigator.onLine === false || /sem internet/i.test(falha);
+    m.content = semNet ? 'Sem internet agora. Quando voltar, toque em "Tentar de novo". Registrar comida, água e peso funciona mesmo sem internet.' : r ? (IA_FALHA[r.motivo] || IA_FALHA.erro) : (/c[oó]digo D|\(D\)|demorou/i.test(falha) ? IA_FALHA.tempo : IA_FALHA.erro);
+    if (!foto && (!r || ['tempo', 'erro', 'ocupado'].includes(r.motivo) || !IA_FALHA[r.motivo])) m.retry = txt;
     if (r && r.motivo === 'sem_chave' && CHAT.nuvem) CHAT.nuvem.ligada = false;
     if (r && r.motivo === 'chave' && CHAT.nuvem && CHAT.nuvem.dono) CHAT.nuvem.ligada = false;
   }
@@ -3858,4 +3900,4 @@ connect().then(()=>{ if(window.__nativo&&!window.__pwa) agendaNativo(); }); Prom
 })();
 </script>
 
-<script src="codigo.js?v=1.1.1-202612141829" defer></script></body></html>
+<script src="codigo.js?v=1.1.1-202612141922" defer></script></body></html>
